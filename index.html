@@ -1264,7 +1264,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.05f',CODE_V=8;let DRE='',MISS=[];
+const APP_V='2026.12.05g',CODE_V=8;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
@@ -1387,13 +1387,16 @@ async function saveConn(){const u=$('#s_url').value.trim(),t=$('#s_tok').value.t
 D.cfg.url=u;D.cfg.token=t;save();pill();if(!u)return openSettings();toast('Connecting…');await sync(1);openSettings();diag()}
 function setSV(v){D.cfg.sv=v;save();buzz(5);render()}
 // 3D car for the hero card. Shapes are built in code from each car's side profile (x front→back, y up), no model file.
-const P_SEDAN={prof:[[-2.2,.36],[-2.24,.6],[-2.16,.8],[-1.25,.97],[-.62,1.0],[.02,1.42],[.98,1.45],[1.6,1.1],[2.08,1.04],[2.18,.82],[2.17,.36]],win:[[-.5,1.04],[.07,1.38],[.95,1.41],[1.48,1.08]],round:0,ax:[-1.33,1.15],wr:.34,rim:.24,w:1.56,head:{s:[.07,.12,.44],y:.82,z:.5,drl:1},tail:{s:[.06,.12,.36],y:.92,z:.55},grille:{s:[.06,.12,.92],y:.6,chrome:1},spokes:5,col:'#e9ecef'},
-CAR3={persona:P_SEDAN,// Persona 2023: long bonnet, fast windscreen, short high boot
-saga:{prof:[[-2.1,.37],[-2.14,.6],[-2.05,.78],[-1.2,.9],[-.68,.94],[-.12,1.43],[.86,1.45],[1.42,1.0],[2.0,.95],[2.1,.72],[2.08,.37]],win:[[-.58,.99],[-.08,1.39],[.84,1.41],[1.32,1.0]],round:1,ax:[-1.27,1.15],wr:.31,rim:.2,w:1.5,head:{s:[.07,.16,.34],y:.74,z:.52,drl:0},tail:{s:[.06,.18,.3],y:.82,z:.55},grille:{s:[.06,.16,.6],y:.6,chrome:0},spokes:4,col:'#b3262d'},// Saga BLM: rounder nose, upright cabin
+// Shapes follow photos of each car: lower body up to the window line, a narrower cabin on top, side glass set into it.
+const P_SEDAN={low:[[-2.2,.3],[-2.24,.56],[-2.18,.76],[-1.4,.93],[-.88,1.0],[1.66,1.1],[2.1,1.07],[2.2,.86],[2.19,.3]],cab:[[-.92,.99],[-.1,1.45],[.5,1.49],[1.05,1.45],[1.74,1.08]],ax:[-1.33,1.15],wr:.34,rim:.25,w:1.62,
+head:{s:[.07,.07,.46],y:.86,z:.5},tail:{s:[.06,.08,.4],y:.96,z:.52},grille:{s:[.06,.2,1.0],y:.58},bar:1,intake:{s:[.06,.1,1.1],y:.44},mir:0,spokes:10,col:'#4a4e57'},
+CAR3={persona:P_SEDAN,// Persona 2023: sharp nose, black grille with a chrome bar, slim LED lamps, black mirrors, two-tone alloys
+saga:{low:[[-2.12,.3],[-2.15,.55],[-2.08,.74],[-1.4,.88],[-.92,.95],[1.42,.99],[2.02,.97],[2.12,.74],[2.1,.3]],cab:[[-.95,.94],[-.2,1.46],[.35,1.5],[.9,1.47],[1.5,.98]],ax:[-1.3,1.2],wr:.32,rim:.22,w:1.54,
+head:{s:[.08,.17,.4],y:.76,z:.48},tail:{s:[.06,.2,.32],y:.84,z:.52},grille:{s:[.06,.1,.5],y:.74,chrome:1},intake:{s:[.06,.1,.7],y:.5},mir:1,spokes:5,col:'#3d86c6'},// Saga BLM: round nose, tall glass, big swept lamps, body-colour bumper and mirrors
 sedan:{...P_SEDAN,col:'#9aa3ad'},
-hatch:{...P_SEDAN,prof:[[-1.9,.36],[-1.94,.6],[-1.86,.8],[-1.05,.95],[-.5,1.0],[.1,1.45],[1.2,1.47],[1.62,1.32],[1.74,.92],[1.74,.36]],win:[[-.4,1.04],[.15,1.41],[1.16,1.43],[1.55,1.3]],ax:[-1.2,1.12],wr:.31,rim:.21,w:1.5,tail:{s:[.06,.16,.3],y:.98,z:.55},col:'#9aa3ad'},
-suv:{...P_SEDAN,prof:[[-2.1,.5],[-2.14,.8],[-2.06,1.0],[-1.2,1.12],[-.6,1.16],[-.05,1.62],[1.4,1.66],[1.95,1.52],[2.06,1.02],[2.06,.5]],win:[[-.45,1.2],[0,1.58],[1.38,1.61],[1.86,1.5]],ax:[-1.3,1.25],wr:.38,rim:.26,w:1.7,head:{s:[.07,.14,.46],y:.98,z:.56,drl:1},tail:{s:[.06,.2,.3],y:1.1,z:.62},grille:{s:[.06,.2,.9],y:.74,chrome:1},col:'#9aa3ad'}},
-CCOL=[[/black|hitam/i,'#1d2026'],[/white|putih/i,'#e9ecef'],[/silver|perak/i,'#9aa3ad'],[/gr[ae]y|kelabu/i,'#6b6f75'],[/maroon/i,'#6d1f2a'],[/red|merah/i,'#b3262d'],[/blue|biru/i,'#2f4f8f'],[/green|hijau/i,'#2f6b4a'],[/yellow|kuning/i,'#e2b93b'],[/orange|oren|jingga/i,'#d9662b'],[/brown|coklat/i,'#6b4a33'],[/gold|champagne|beige/i,'#c9a86a'],[/purple|ungu/i,'#5b3f7f']];
+hatch:{...P_SEDAN,low:[[-1.9,.36],[-1.94,.6],[-1.86,.8],[-1.05,.95],[-.54,1.02],[1.66,1.1],[1.74,.92],[1.74,.36]],cab:[[-.58,1.0],[.1,1.45],[1.2,1.47],[1.64,1.3],[1.68,1.08]],ax:[-1.2,1.12],wr:.31,rim:.22,w:1.54,tail:{s:[.06,.14,.3],y:1.0,z:.55},col:'#9aa3ad'},
+suv:{...P_SEDAN,low:[[-2.1,.5],[-2.14,.8],[-2.06,1.0],[-1.2,1.12],[-.64,1.18],[1.95,1.24],[2.06,1.02],[2.06,.5]],cab:[[-.68,1.16],[-.05,1.62],[1.4,1.66],[1.95,1.52],[1.98,1.22]],ax:[-1.3,1.25],wr:.38,rim:.27,w:1.76,head:{s:[.07,.1,.48],y:1.0,z:.56},tail:{s:[.06,.18,.3],y:1.12,z:.62},grille:{s:[.06,.24,1.0],y:.76},intake:{s:[.06,.12,1.2],y:.56},col:'#9aa3ad'}},
+CCOL=[[/black|hitam/i,'#1d2026'],[/white|putih/i,'#e9ecef'],[/silver|perak/i,'#9aa3ad'],[/gr[ae]y|kelabu/i,'#4a4e57'],[/maroon/i,'#6d1f2a'],[/red|merah/i,'#b3262d'],[/blue|biru/i,'#3d86c6'],[/green|hijau/i,'#2f6b4a'],[/yellow|kuning/i,'#e2b93b'],[/orange|oren|jingga/i,'#d9662b'],[/brown|coklat/i,'#6b4a33'],[/gold|champagne|beige/i,'#c9a86a'],[/purple|ungu/i,'#5b3f7f']];
 const carKey=c=>{const t=[c.make,c.model,c.name].join(' '),b=c.body||'';return /persona/i.test(t)?'persona':/saga/i.test(t)?'saga':/SUV|Crossover|MPV|Pickup|Van/.test(b)?'suv':/Hatch|Coupe|Convertible/.test(b)?'hatch':'sedan'},
 carCol=(c,k)=>{const x=CCOL.find(([r])=>r.test(c.colour||''));return x?x[1]:CAR3[k].col};
 let C3=null,C3F=!window.WebGLRenderingContext,C3L=null;
@@ -1414,18 +1417,20 @@ let g=new THREE.Group(),key='';S.add(g);
 const shape=(pts,round)=>{const sh=new THREE.Shape();sh.moveTo(...pts[0]);if(round){sh.lineTo(...pts[1]);sh.splineThru(pts.slice(2,-1).map(p=>new THREE.Vector2(...p)));sh.lineTo(...pts[pts.length-1])}else pts.slice(1).forEach(p=>sh.lineTo(...p));return sh};
 const box=(s,m,x,y,z,rz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...s),m);o.position.set(x,y,z);if(rz)o.rotation.z=rz;o.castShadow=true;g.add(o);return o};
 const pane=(a,b,w)=>{const dx=b[0]-a[0],dy=b[1]-a[1];box([.04,Math.hypot(dx,dy),w],glass,(a[0]+b[0])/2,(a[1]+b[1])/2,0,Math.atan2(-dx,dy))};
-function build(k,col){paint.color.set(col);if(key===k)return;key=k;const M=CAR3[k],ry=g.rotation.y||-.5;S.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());g=new THREE.Group();g.rotation.y=ry;S.add(g);const hw=M.w/2;
-const body=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(M.prof,M.round),{depth:M.w-.2,bevelEnabled:true,bevelThickness:.1,bevelSize:.1,bevelSegments:4,curveSegments:10}),paint);body.geometry.translate(0,0,-(M.w-.2)/2);body.castShadow=true;g.add(body);
-const win=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(M.win,M.round),{depth:M.w+.02,bevelEnabled:false,curveSegments:10}),glass);win.geometry.translate(0,0,-(M.w+.02)/2);g.add(win);
-pane(M.win[0],M.win[1],M.w-.24);pane(M.win[2],M.win[3],M.w-.3);
-const fx=M.prof[1][0]-.04,rx=M.prof[M.prof.length-2][0]+.02,lo=M.prof[0][1]+.04;
-[1,-1].forEach(sd=>{box(M.head.s,lamp,fx+.04,M.head.y,sd*M.head.z);if(M.head.drl)box([.05,.03,.4],lamp,fx+.06,M.head.y-.1,sd*M.head.z);box(M.tail.s,red,rx,M.tail.y,sd*M.tail.z);box([.18,.12,.13],paint,M.win[0][0]+.05,M.win[0][1]+.02,sd*(hw+.02))});
-box(M.grille.s,M.grille.chrome?chrome:dark,fx,M.grille.y,0);if(M.grille.chrome)box([.06,.04,.5],chrome,fx,M.head.y+.02,0);
-box([.16,.18,M.w+.04],dark,M.prof[0][0]-.02,lo,0);box([.16,.18,M.w+.04],dark,M.prof[M.prof.length-1][0]+.02,lo,0);
+function build(k,col){paint.color.set(col);if(key===k)return;key=k;const M=CAR3[k],ry=g.rotation.y||1.2;S.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());g=new THREE.Group();g.rotation.y=ry;S.add(g);const hw=M.w/2;
+const ext=(pts,d,m,bev)=>{const o=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(pts,1),{depth:d,bevelEnabled:!!bev,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:12}),m);o.geometry.translate(0,0,-d/2);o.castShadow=true;g.add(o);return o};
+// Glass fills the cabin, leaving thin pillars and the roof in body colour, as on the real cars.
+const cw=M.w-.44,n=M.cab.length-1,W=M.cab.map(([x,y],i)=>i===0?[x+.12,y+.03]:i===n?[x-.1,y+.03]:[x,y-.05]);ext(M.low,M.w-.12,paint,.06);ext(M.cab,cw,paint,.04);ext(W,cw+.12,glass,0);
+pane(W[0],W[1],cw-.04);pane(W[n-1],W[n],cw-.06);box([.07,W[1][1]-W[0][1],cw+.14],dark,(W[1][0]+W[n-1][0])/2,(W[0][1]+W[1][1])/2,0);// B-pillar
+const fx=M.low[1][0]-.04,rx=M.low[M.low.length-2][0]+.02,lo=M.low[0][1]+.04;
+[1,-1].forEach(sd=>{box(M.head.s,lamp,fx+.05,M.head.y,sd*M.head.z);box([.34,M.head.s[1]*.8,.05],lamp,fx+.26,M.head.y-.01,sd*(hw-.04)).rotation.y=sd*.18;box(M.tail.s,red,rx,M.tail.y,sd*M.tail.z);box([.22,.04,.05],red,rx-.12,M.tail.y,sd*(hw-.04));
+box([.2,.13,.14],M.mir?paint:dark,M.cab[0][0]+.12,M.cab[0][1]+.06,sd*(hw+.04))});
+box(M.grille.s,M.grille.chrome?chrome:dark,fx,M.grille.y,0);if(M.bar)box([.07,.035,M.grille.s[2]*.9],chrome,fx-.01,M.grille.y+M.grille.s[1]/2+.03,0);box(M.intake.s,dark,fx+.02,M.intake.y,0);
+box([.16,.18,M.w+.04],dark,M.low[0][0]-.02,lo,0);box([.16,.18,M.w+.04],dark,M.low[M.low.length-1][0]+.02,lo,0);
 box([M.ax[1]-M.ax[0]-.6,.1,M.w+.06],dark,(M.ax[0]+M.ax[1])/2,lo-.03,0);
 [0,1].forEach(i=>[1,-1].forEach(sd=>{const wg=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(M.wr,M.wr,.24,28),dark);t.rotation.x=Math.PI/2;t.castShadow=true;wg.add(t);
 const rm=new THREE.Mesh(new THREE.CylinderGeometry(M.rim,M.rim,.25,24),chrome);rm.rotation.x=Math.PI/2;wg.add(rm);
-for(let s=0;s<M.spokes;s++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.04,M.rim*1.8,.02),dark);sp.rotation.z=s*Math.PI*2/M.spokes;sp.position.z=sd*.13;wg.add(sp)}
+for(let s=0;s<M.spokes;s++){const sp=new THREE.Mesh(new THREE.BoxGeometry(M.spokes>6?.04:.07,M.rim*1.85,.02),dark);sp.rotation.z=s*Math.PI*2/M.spokes;sp.position.z=sd*.13;wg.add(sp)}
 wg.position.set(M.ax[i],M.wr,sd*(hw-.06));g.add(wg)}))}
 let drag=0,lx=0,vel=.004;const auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
 el.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-lx)*.01;g.rotation.y+=d;vel=d;lx=e.clientX});el.addEventListener('pointerup',()=>drag=0);el.addEventListener('pointercancel',()=>drag=0);
@@ -1445,7 +1450,7 @@ function zonesOf(i){if(i.parts)return i.parts.split(',').filter(z=>ZP[z]);const 
 function zmap(L){const Z={},put=(z,o)=>{const p=Z[z];if(!p||o.s>p.s)Z[z]=o};
 L.forEach(i=>{if(dsince(i.date)<=365)zonesOf(i).forEach(z=>{const p=Z[z];if(!p||i.date>p.i.date)Z[z]={s:0,i}})});
 rem().filter(r=>!r.virtual&&st(r)).forEach(r=>zonesOf(r).forEach(z=>put(z,{s:st(r),i:r})));return Z}
-function svcMap(L){const c=cur();if(!c)return '';const Z=zmap(L),ks=Object.keys(Z);if(!ks.length)return '';const k=carKey(c),col=carCol(c,k),nose=k==='saga'?26:16,n=[0,1,2].map(s=>ks.filter(z=>Z[z].s===s).length),sel=ks.includes(ZSEL)?ZSEL:ks.sort((a,b)=>Z[b].s-Z[a].s)[0];
+function svcMap(L){const c=cur();if(!c)return '';const Z=zmap(L),ks=Object.keys(Z);if(!ks.length)return '';const k=carKey(c),col=carCol(c,k),nose=k==='saga'?30:k==='persona'?10:16,n=[0,1,2].map(s=>ks.filter(z=>Z[z].s===s).length),sel=ks.includes(ZSEL)?ZSEL:ks.sort((a,b)=>Z[b].s-Z[a].s)[0];
 return `<div class="c zmap"><svg viewBox="0 0 220 440" aria-label="Top view of ${E(c.name)}"><defs><linearGradient id="zbd" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".55"/></linearGradient></defs>
 ${[[30,96],[190,96],[30,340],[190,340]].map(([x,y])=>`<rect x="${x-13}" y="${y-30}" width="26" height="60" rx="8" fill="#0a0a0b"/>`).join('')}
 <path d="M48 ${20+nose} Q48 12 ${60+nose} 10 L${160-nose} 10 Q172 12 172 ${20+nose} L176 190 L174 400 Q172 428 150 430 L70 430 Q48 428 46 400 L44 190 Z" fill="url(#zbd)" stroke="var(--bd)" stroke-width="2"/>
