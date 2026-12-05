@@ -661,7 +661,7 @@ function put(B,F,L,fr,to,yr){const add=(x,f)=>x.filter(i=>i.date>=fr&&i.date<=to
 const kc=(t,i,c,v,rows)=>`<div class="c fz kc"><div class="m">${t}</div><div class="kv">${v}</div>${rows.map(([k,x])=>`<div class="r m"><span>${k}</span><span class="kx">${x}</span></div>`).join('')}</div>`,kc0=(t,i,c,v,rows)=>`<div class="c"><div style="display:flex;gap:8px;align-items:center"><span class="ic2" style="background:${c}">${i}</span><b style="color:${c}">${t}</b></div><div class="m mt">Total</div><div style="font-size:20px;font-weight:700;color:${c}">${v}</div><div style="border-top:1px solid var(--bd);margin-top:8px;padding-top:6px">${rows.map(([k,x])=>`<div class="r"><span class="m">${k}</span><b style="font-size:13px">${x}</b></div>`).join('')}</div></div>`;
 function monPile(){const M=[['who',safe(whoCard)],['wal',safe(walCard)],['x',safe(xCard)]].filter(x=>x[1]);if(M.length<2)return M.map(x=>x[1]).join('');
 return `<div class="sh"><span>This month money · ${M.length}</span>${stkB('mon',M.length)}</div>`+stk('mon',M.map(x=>x[1]),M.map(x=>x[0]),1)}
-function reports(){return safe(syncWarn)+safe(checkin)+safe(heroCar)+safe(finTiles)+monPile()+safe(overview)+reports0()}
+function reports(){return safe(syncWarn)+safe(checkin)+safe(heroCar)+safe(finTiles)+safe(vaultTiles)+monPile()+safe(overview)+reports0()}
 function reports0(){const F=mine('fuel'),L=mine('log');if(!RT)RT=today();if(!RF)RF=iso(new Date(new Date().getFullYear(),new Date().getMonth()-11,1));
 const inR=i=>i.date>=RF&&i.date<=RT,FR=F.filter(inR),LR=L.filter(inR),A=[...FR,...LR],S2=(a,k)=>a.reduce((s,i)=>s+(+i[k]||0),0),od=A.filter(i=>i.odo).map(i=>+i.odo),dist=od.length>1?Math.max(...od)-Math.min(...od):0,
 ds=A.map(i=>i.date).sort(),days=ds.length>1?Math.max(1,Math.round((new Date(ds[ds.length-1])-new Date(ds[0]))/864e5)):0,fa=S2(FR,'cost'),sv=S2(LR,'cost'),tot=fa+sv,lt=S2(FR,'litres'),
@@ -992,6 +992,28 @@ ${FIN?`<label class="f"><span>Loan account for this car</span><select id="fl1">$
 <button class="mt" style="width:100%" onclick="finSave()">Save</button><p class="m">Last read ${FINAT?new Date(FINAT).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'never'}.</p>`:`<p>${E(FINERR||'Not read yet.')}</p>`}
 <button class="g mt" style="width:100%" onclick="finLoad(1).then(()=>finSheet())">↻ Refresh from Finance</button>`)}
 function finSave(){const c=cur();if(!c)return;c.finLoan=$('#fl1').value;c.finIns=$('#fl2').value;c.updated=Date.now();$('#gd').close();commit();toast('Finance link saved')}
+// ---- Vault link: road tax, insurance and other car documents, read from the Vault Data Sheet via Garage's script (read-only) ----
+let VLT=null,VLTERR='',VLTAT=0,VLTBUSY=0;
+try{const x=JSON.parse(localStorage.getItem('garage.vault')||'null');if(x&&x.vault){VLT=x.vault;VLTAT=x.at||0}}catch(e){}
+const vaultUrl=()=>{try{return localStorage.getItem('garage.vaultUrl')||location.origin+'/Vault/'}catch(e){return location.origin+'/Vault/'}},
+vaultOpen=h=>window.open(vaultUrl()+h,'_blank','noopener');
+async function vaultLoad(force){if(VLTBUSY||!D.cfg.url||(!force&&Date.now()-VLTAT<6e5))return;VLTBUSY=1;try{const j=await api({action:'vault'},30000);
+if(j.vault){VLT=j.vault;VLTERR='';try{localStorage.setItem('garage.vault',JSON.stringify({vault:VLT,at:Date.now()}))}catch(e){}}else VLTERR=j.vaultError||'Update Garage\'s Code.gs to version 9 (apps-script/Code.gs in the Garage repo)'}
+catch(e){VLTERR=/unknown|not.*(supported|recogni)|action/i.test(e.message)?'Update Garage\'s Code.gs to version 9 (apps-script/Code.gs in the Garage repo)':e.message}finally{VLTBUSY=0;VLTAT=Date.now()}render()}
+// This car's documents: linked to it in Vault, or Vehicle documents not linked to any car yet
+const vaultDocs=c=>(VLT&&VLT.docs||[]).filter(d=>d.car===c.id||(!d.app&&d.category==='Vehicle')).sort((a,b)=>(a.expiry||'9')<(b.expiry||'9')?-1:1),
+vaultAdd=(c,cat,what)=>vaultOpen('#add?'+new URLSearchParams({cat,title:what+(c.plate?' '+c.plate:' '+c.name),linkedApp:'garage',linkedId:c.id}));
+function vaultTiles(){const c=cur();if(!c||!D.cfg.url)return '';vaultLoad();if(!VLT)return VLTERR?`<div class="c fz cl" onclick="vaultSheet()"><div class="m">Vault link</div><div>${E(VLTERR)}</div></div>`:'';
+const L=vaultDocs(c).slice(0,4),now=today();
+return `<div class="c fz cl" onclick="vaultSheet()"><span class="fti">🗂️</span><b>Car documents</b>${L.length?L.map(d=>{const days=d.expiry?Math.round((new Date(d.expiry)-new Date(now))/864e5):null;
+return `<div class="m">${E(d.title)}${d.expiry?` · <span style="color:var(${days<0?'--red':days<=30?'--amb':'--mu'})">${days<0?'expired '+fd(d.expiry):'expires '+fd(d.expiry)}</span>`:''}</div>`}).join(''):'<div class="m">No road tax or insurance in Vault yet ›</div>'}</div>`}
+function vaultSheet(){const c=cur();if(!c)return;const L=vaultDocs(c);
+sheet(`<h2>Vault · ${E(c.name)}</h2><p class="m">Read from your Vault Data Sheet by Garage's Google script. Tap a document to open it in Vault.</p>
+${VLT?(L.length?L.map(d=>`<button class="g mt" style="width:100%;text-align:left" onclick="vaultOpen('#doc='+encodeURIComponent('${E(d.id)}'))">${E(d.title)}<div class="m">${E(d.category)}${d.expiry?' · expires '+fd(d.expiry):''}${d.car!==c.id?' · not linked to this car':''}</div></button>`).join(''):'<p>No documents for this car yet.</p>'):`<p>${E(VLTERR||'Not read yet.')}</p>`}
+<button class="mt" style="width:100%" onclick="vaultAdd(cur(),'Vehicle','Road tax')">＋ Road tax in Vault</button>
+<button class="mt" style="width:100%" onclick="vaultAdd(cur(),'Insurance','Car insurance')">＋ Insurance in Vault</button>
+<label class="f"><span>Vault address</span><input id="vu" value="${E(vaultUrl())}" onchange="try{localStorage.setItem('garage.vaultUrl',/^https:\/\//.test(this.value.trim())?this.value.trim():'')}catch(e){}"></label>
+<button class="g mt" style="width:100%" onclick="vaultLoad(1).then(()=>vaultSheet())">↻ Refresh from Vault</button>`)}
 // ---- Car photo from the web: Wikipedia (the model's article photo) and Wikimedia Commons (more angles, incl. side views) ----
 // Only the search words (the car's make and model) are sent. The chosen picture is copied into Garage like an uploaded photo.
 const WP='https://en.wikipedia.org/w/api.php',WC='https://commons.wikimedia.org/w/api.php',
@@ -1269,7 +1291,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.05i',CODE_V=8;let DRE='',MISS=[];
+const APP_V='2026.12.06b',CODE_V=8;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
@@ -1611,6 +1633,7 @@ document.addEventListener('touchend',end,{passive:true});document.addEventListen
 addEventListener('online',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},12e4);
 if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(e=>logE('app','Offline support could not start: '+e.message));let nv=0;const newV=()=>{if(nv)return;nv=1;toast('A new version of Garage is ready',()=>location.reload(),'Reload')},askV=()=>{const w=navigator.serviceWorker.controller;if(w)w.postMessage('ver')};
 navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='updated'||(e.data&&e.data.ver&&e.data.ver!==APP_V))newV()});setTimeout(askV,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(askV,3000)})}
+{const m=location.hash.match(/^#car=(.+)$/);if(m)setTimeout(()=>pickCar(decodeURIComponent(m[1])),600)}
 addEventListener('popstate',()=>{const d=document.querySelector('dialog[open]');if(d){d.close();try{history.pushState(null,'','#'+SL[tab])}catch(e){}return}const h=location.hash.slice(1);if(cur()&&(h==='add-fuel'||h==='add-service')){go(h==='add-fuel'?'fuel':'log');return h==='add-fuel'?openU():openF('log')}const t=LS[h]||'rep';if(t!==tab)go(t,1)});
 {const _r3=render;render=function(){_r3();pill();clearTimeout(AT);AT=setTimeout(()=>{try{achCheck()}catch(e){}try{badge()}catch(e){}if(tab==='set')stq()},250)}}
 {const _r4=render;render=function(){_r4();navInd()}}
