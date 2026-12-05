@@ -1113,7 +1113,7 @@ function payOf(id){const b=document.querySelector('#'+id+' .payseg .on'),s=docum
 if(s){if(s.value){o.acct=s.value;o.acctA=''}else{const g=payGuess(id);o.acct=g?g.a.name:'';o.acctA=g?'1':''}}return o}
 // ---- Which account pays? Accounts come from the Finance Tracker (read-only).
 const payCard=a=>/card|credit/.test(a.type||'')||/credit card|visa|master/i.test(a.name||''),
-payAccts=()=>((FIN&&FIN.accounts)||[]).filter(a=>a.name&&!/loan|borrow|bnpl|invest|asset|property|fixed|epf|kwsp|asb|unit trust|stock|crypto/i.test((a.type||'')+' '+a.name)).slice(0,40);
+payAccts=()=>((FIN&&FIN.accounts)||[]).filter(a=>a.name&&!/loan|borrow|bnpl|invest|asset|property|fixed|epf|kwsp|asb|unit trust|stock|share|gold|asnb|tabung|crypto/i.test((a.type||'')+' '+a.name)).slice(0,40);
 function payCtx(id){const n=v=>+v||0;if(id==='upw')return{k:'fuel',key:FB||'',cost:n($('#uc')&&$('#uc').value)};
 if(id==='fpw')return{k:'log',key:($('#fsh')&&$('#fsh').value.trim())||'',cost:Object.values(typeof PR==='object'&&PR||{}).reduce((a,v)=>a+n(v),0)+n($('#fe')&&$('#fe').value)};
 const c=$('#xcat .on');return{k:'exp',key:c?c.dataset.k:'other',cost:n($('#xa')&&$('#xa').value)}}
@@ -1233,7 +1233,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.05b',CODE_V=8;let DRE='',MISS=[];
+const APP_V='2026.12.05c',CODE_V=8;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
