@@ -1,18 +1,20 @@
-// Garage – Google Apps Script backend, version 8.
+// Garage – Google Apps Script backend, version 9.
 // Sheets sync, Calendar reminders, Maps location, Drive receipts, daily Drive backups, an error log,
 // and (new in 7) a read-only Finance link: the car loan balance and insurance sinking fund from your
-// Finance (Ledger) Google Sheet, and (new in 8) receipt scanning with Google Drive's text recognition.
+// Finance (Ledger) Google Sheet, (new in 8) receipt scanning with Google Drive's text recognition, and (new in 9) a
+// read-only Vault link: road tax, insurance and other documents linked to each car in your Vault Data Sheet.
 //
 // Setup after pasting this file:
 // 1) Put your own long secret word in TOKEN below (the same one you type in Garage > Settings).
 //    Tip: Garage > Settings > "Make a strong secret word" makes one for you.
 // 2) For the Finance link: Project Settings > Script Properties > Add property
 //    FINANCE_SHEET_ID = the ID of your Finance Sheet (the long part of its address between /d/ and /edit).
+// 2b) For the Vault link: add VAULT_SHEET_ID = the ID of your Vault Data Sheet the same way.
 // 3) For receipt scanning: in the editor's left bar, Services (+) > Drive API > Add.
 // 4) Choose "authorize" in the toolbar and click Run once (it asks to allow the new access).
 // 5) Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
 const TOKEN = 'CHANGE_ME';
-const VERSION = 8;
+const VERSION = 9;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function authorize() {
@@ -21,6 +23,9 @@ function authorize() {
   const fin = PropertiesService.getScriptProperties().getProperty('FINANCE_SHEET_ID');
   if (fin) Logger.log('Finance Sheet: ' + SpreadsheetApp.openById(fin).getName());
   else Logger.log('FINANCE_SHEET_ID is not set yet (only needed for the Finance link).');
+  const vlt = PropertiesService.getScriptProperties().getProperty('VAULT_SHEET_ID');
+  if (vlt) Logger.log('Vault Sheet: ' + SpreadsheetApp.openById(vlt).getName());
+  else Logger.log('VAULT_SHEET_ID is not set yet (only needed for the Vault link).');
 }
 
 function doPost(e) {
@@ -49,6 +54,7 @@ function route(b) {
     case 'backups': return listBackups();
     case 'getbackup': return getBackup(b.fid);
     case 'finance': return garageFinance_();
+    case 'vault': return garageVault_();
     case 'ocr': return ocr(b);
     case 'snap': return withLock(() => ({ name: saveBackup(Object.values(readData(dataSheet())), 'before-restore') }));
     case undefined: case null: case '': case 'sync': return withLock(() => syncAll(b));
@@ -81,7 +87,9 @@ function syncAll(b) {
     if (!i || typeof i.id !== 'string' || !/^[\w.:-]{1,80}$/.test(i.id)) return;
     if (!m[i.id] || (+m[i.id].updated || 0) < (+i.updated || 0)) m[i.id] = i;
   });
-  const all = Object.values(m);
+  // Deleted entries stay as tombstones (so every device learns about the delete), then are dropped after 400 days
+  const cut = Date.now() - 400 * 864e5;
+  const all = Object.values(m).filter(i => !(i.deleted && (+i.updated || 0) < cut));
   const trash = id => { try { const f = DriveApp.getFileById(id); if (inReceipts(f)) f.setTrashed(true); } catch (x) {} };
   all.forEach(i => { if (i.deleted && i.rid) { trash(i.rid); i.rid = ''; } });
   (Array.isArray(b.drop) ? b.drop : []).forEach(trash);
@@ -273,6 +281,20 @@ function garageFinance_() {
       })).filter(g => g.name)
     }
   };
+}
+// Vault link: documents linked to a Garage car, plus Vehicle documents not linked to anything yet.
+// Read-only, and only these columns: never the document number, notes or files.
+function garageVault_() {
+  const id = PropertiesService.getScriptProperties().getProperty('VAULT_SHEET_ID');
+  if (!id) return { vault: null, vaultError: 'Add VAULT_SHEET_ID to Garage\'s Script Properties' };
+  let ss;
+  try { ss = SpreadsheetApp.openById(id); } catch (x) { return { vault: null, vaultError: 'Cannot open the Vault Sheet: ' + ((x && x.message) || x) }; }
+  const docs = finTable_(ss, 'Documents').map(r => ({
+    id: finText_(r['id']), title: finText_(r['title']).slice(0, 120), category: finText_(r['category']),
+    expiry: finDate_(r['expirydate']), status: finText_(r['status']),
+    app: finText_(r['linkedapp']).toLowerCase(), car: finText_(r['linkedid'])
+  })).filter(d => d.id && d.status !== 'Archived' && (d.app === 'garage' || (!d.app && d.category === 'Vehicle')));
+  return { vault: { at: new Date().toISOString(), docs: docs } };
 }
 // Rows of a tab as objects keyed by lower-case header (row 1). Missing tab -> [].
 function finTable_(ss, name) {
