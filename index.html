@@ -567,7 +567,7 @@ if(P.length<3)return '';const b=n.indexOf(Math.max(...n));return `<div class="c 
 // ---- Car brand and spec level
 const BRANDS=['Perodua','Proton','Honda','Toyota','Nissan','Mazda','Mitsubishi','Hyundai','Kia','Suzuki','Isuzu','Subaru','Ford','Volkswagen','Peugeot','BMW','Mercedes-Benz','Audi','Lexus','Volvo','Mini','Porsche','Land Rover','Tesla','BYD','Chery','Omoda','Jaecoo','Geely','GWM','Haval','Ora','MG','Neta','Zeekr','Smart','Leapmotor','Xpeng','Denza'],
 TIERS=[['Standard','#94a3b8'],['Mid','#38bdf8'],['Premium','#f5b83d'],['Executive','#8b5cf6'],['Flagship','#f472b6'],['Sport','#f87171'],['Luxury','#eab308'],['Special Edition','#4ade80']],
-BODY=['Hatchback','Sedan','SUV','Crossover','MPV','Pickup','Coupe','Wagon','Van','Convertible'],GEAR=['Auto','CVT','DCT','Manual','EV (single speed)'],COND=['New','Used'],
+BODY=['Hatchback','Sedan','SUV','Crossover','MPV','Pickup','Coupe','Wagon','Van','Convertible'],GEAR=['Auto','CVT','DCT','Manual','EV (single speed)'],COND=['New','Used','Recond'],
 // Common variant names per brand in Malaysia, mapped to a spec level. Users can still type anything.
 TRIMS={Perodua:{G:'Standard',X:'Mid',H:'Premium',AV:'Flagship',SE:'Special Edition'},Proton:{Standard:'Standard',Executive:'Executive',Premium:'Premium',Flagship:'Flagship'},
 Honda:{S:'Standard',E:'Mid',V:'Premium',RS:'Sport','e:HEV RS':'Flagship'},Toyota:{E:'Standard',G:'Mid',V:'Premium',GR:'Sport','GR Sport':'Sport'},Nissan:{E:'Standard',V:'Premium',VL:'Flagship'},
@@ -1233,7 +1233,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.05a',CODE_V=8;let DRE='',MISS=[];
+const APP_V='2026.12.05b',CODE_V=8;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
