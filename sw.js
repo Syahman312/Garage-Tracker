@@ -1,10 +1,10 @@
 // Garage service worker: opens instantly from the saved copy, then checks for a newer version in the background.
-const C = 'garage-v6', A = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const C = 'garage-v7', A = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(A))); self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (e.request.method !== 'GET' || (u.origin !== location.origin && u.host !== 'cdnjs.cloudflare.com')) return; // three.js for the 3D car is kept for offline use
   const nav = e.request.mode === 'navigate', key = nav ? './' : e.request;
   const net = caches.open(C).then(async c => {
     const r = await fetch(e.request, { cache: 'no-cache' });
