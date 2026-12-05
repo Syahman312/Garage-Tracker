@@ -1,20 +1,22 @@
-// Garage – Google Apps Script backend, version 9.
+// Garage – Google Apps Script backend, version 10.
 // Sheets sync, Calendar reminders, Maps location, Drive receipts, daily Drive backups, an error log,
 // and (new in 7) a read-only Finance link: the car loan balance and insurance sinking fund from your
 // Finance (Ledger) Google Sheet, (new in 8) receipt scanning with Google Drive's text recognition, and (new in 9) a
-// read-only Vault link: road tax, insurance and other documents linked to each car in your Vault Data Sheet.
+// read-only Vault link: road tax, insurance and other documents linked to each car in your Vault Data Sheet, and
+// (new in 10) Vault push: documents you add in Garage are copied into the Vault Data Sheet after each sync.
 //
 // Setup after pasting this file:
 // 1) Put your own long secret word in TOKEN below (the same one you type in Garage > Settings).
 //    Tip: Garage > Settings > "Make a strong secret word" makes one for you.
 // 2) For the Finance link: Project Settings > Script Properties > Add property
 //    FINANCE_SHEET_ID = the ID of your Finance Sheet (the long part of its address between /d/ and /edit).
-// 2b) For the Vault link: add VAULT_SHEET_ID = the ID of your Vault Data Sheet the same way.
+// 2b) For the Vault link and Vault push: add VAULT_SHEET_ID = the ID of your Vault Data Sheet the same way.
+//     Turn on Drive receipts in Garage so the document's photo or PDF is linked in Vault too.
 // 3) For receipt scanning: in the editor's left bar, Services (+) > Drive API > Add.
 // 4) Choose "authorize" in the toolbar and click Run once (it asks to allow the new access).
 // 5) Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
 const TOKEN = 'CHANGE_ME';
-const VERSION = 9;
+const VERSION = 10;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function authorize() {
@@ -101,7 +103,9 @@ function syncAll(b) {
   if (b.events) { try { syncCal(b.events); cal = 'ok'; } catch (x) { cal = String((x && x.message) || x); logErr('calendar', x); } }
   let bk = '';
   try { bk = autoBackup(all); } catch (x) { logErr('backup', x); }
-  return { items: all, cal: cal, bk: bk, v: VERSION };
+  let vp = '';
+  try { vp = vaultPush_(all); } catch (x) { vp = String((x && x.message) || x); logErr('vault', x); }
+  return { items: all, cal: cal, bk: bk, vp: vp, v: VERSION };
 }
 
 // ---------- Calendar ----------
@@ -295,6 +299,55 @@ function garageVault_() {
     app: finText_(r['linkedapp']).toLowerCase(), car: finText_(r['linkedid'])
   })).filter(d => d.id && d.status !== 'Archived' && (d.app === 'garage' || (!d.app && d.category === 'Vehicle')));
   return { vault: { at: new Date().toISOString(), docs: docs } };
+}
+// Vault push: copy Garage documents (kind 'doc') into the Vault Data Sheet's Documents tab.
+// Only documents that changed since the last push are written, and only the columns Garage owns, so Vault's
+// own fields (owner, tags, pins, extra files) are kept. The Drive file is linked read-only (ref), never moved.
+// A document deleted in Garage is archived in Vault, not removed. One Vault row per Garage document: ID 'g-<garage id>'.
+const VCAT = { roadtax: 'Vehicle', insurance: 'Insurance', ic: 'Identity', licence: 'Identity', passport: 'Travel', warranty: 'Warranty & Receipts', other: 'Household' };
+function vaultPush_(all) {
+  const P = PropertiesService.getScriptProperties(), sid = P.getProperty('VAULT_SHEET_ID');
+  if (!sid) return '';
+  const seen = JSON.parse(P.getProperty('vpush') || '{}'), key = i => (+i.updated || 0) + '|' + (i.rid || '');
+  const todo = all.filter(i => i.kind === 'doc' && typeof i.id === 'string' && (seen[i.id] || {}).k !== key(i));
+  if (!todo.length) return '';
+  const sh = SpreadsheetApp.openById(sid).getSheetByName('Documents');
+  if (!sh) return 'No Documents tab in the Vault Sheet';
+  const v = sh.getDataRange().getValues(), H = v[0].map(String), col = n => H.indexOf(n);
+  if (col('ID') < 0) return 'The Vault Documents tab has no ID column';
+  const rowOf = {};
+  for (let r = 1; r < v.length; r++) rowOf[String(v[r][col('ID')])] = r + 1;
+  const cars = {}, now = new Date().toISOString(), today = Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyy-MM-dd');
+  all.forEach(i => { if (i.kind === 'car') cars[i.id] = i; });
+  let n = 0;
+  todo.forEach(i => {
+    const vid = ('g-' + i.id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), prev = seen[i.id] || {};
+    let row = rowOf[vid];
+    if (!row && i.deleted) { seen[i.id] = { k: key(i), rid: i.rid || '' }; return; }
+    const car = cars[i.carId], exp = /^\d{4}-\d{2}-\d{2}$/.test(i.date || '') ? i.date : '';
+    let files = [];
+    if (row) { try { files = JSON.parse(v[row - 1][col('Files')] || '[]'); } catch (x) { files = []; } }
+    files = files.filter(f => f && f.driveId !== prev.rid && f.driveId !== i.rid);
+    if (i.rid && !i.deleted) { try { const f = DriveApp.getFileById(i.rid); files.unshift({ driveId: i.rid, name: f.getName(), mime: f.getMimeType(), size: f.getSize(), page: 0, ref: true }); } catch (x) {} }
+    const out = {
+      Updated: now, Title: String((i.name || 'Document') + (car ? ' ' + (car.plate || car.name || '') : '')).trim().slice(0, 200),
+      Category: VCAT[i.dtype] || 'Household', DocNumber: String(i.ref || '').slice(0, 400), ExpiryDate: exp,
+      RenewalLeadDays: +i.lead > 0 ? String(+i.lead) : '', Files: JSON.stringify(files),
+      LinkedApp: car ? 'garage' : '', LinkedID: car ? i.carId : '', Notes: String(i.notes || '').slice(0, 5000),
+      Status: i.deleted ? 'Archived' : exp && exp < today ? 'Expired' : 'Active'
+    };
+    if (!row) {
+      Object.assign(out, { ID: vid, Created: now, Tags: 'garage', Pinned: 'false', Encrypted: 'false', Extra: '{}' });
+      row = sh.getLastRow() + 1; rowOf[vid] = row;
+      sh.getRange(row, 1, 1, H.length).setNumberFormat('@').setValues([H.map(h => out[h] === undefined ? '' : out[h])]);
+    } else {
+      Object.keys(out).forEach(h => { const c = col(h); if (c > -1) sh.getRange(row, c + 1).setNumberFormat('@').setValue(out[h]); });
+    }
+    seen[i.id] = { k: key(i), rid: i.rid || '' };
+    n++;
+  });
+  P.setProperty('vpush', JSON.stringify(seen));
+  return n ? 'ok ' + n : '';
 }
 // Rows of a tab as objects keyed by lower-case header (row 1). Missing tab -> [].
 function finTable_(ss, name) {
