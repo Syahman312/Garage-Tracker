@@ -18,7 +18,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.data.gov.my https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org; frame-src blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.data.gov.my https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org; frame-src blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
@@ -254,6 +254,22 @@ main{position:relative;min-height:calc(100dvh - 200px);overflow-x:clip}html,body
 .pw{display:flex;gap:6px;align-items:center}.pw input{margin:0;flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.02em}.pwb{flex:none;width:44px;height:44px;padding:0;display:grid;place-items:center;background:#16171a;border:1px solid var(--bd);color:var(--mu);border-radius:10px}.pwb svg{width:20px;height:20px}.pwb.on{color:var(--cy);border-color:var(--cy)}.pwb .pwx{display:none}.pwb.on .pwx{display:inline}
 .phg{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.pht{padding:0;background:#111214;border:1px solid #24252a;border-radius:12px;overflow:hidden;text-align:left;color:var(--mu);font-weight:500}.pht img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#16171a}.pht span{display:block;font-size:11px;padding:5px 8px}
 .hsrc{font-size:10.5px;color:#5c6068;margin:-6px 2px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp.h3d{position:relative;height:230px;cursor:grab;border-radius:20px;background:radial-gradient(ellipse at 50% 70%,#1f2329 0%,transparent 70%)}.c3d{position:absolute;inset:0;touch-action:pan-y}.c3d canvas{display:block;width:100%;height:100%}
+.hvb{position:absolute;top:8px;right:8px;z-index:1;min-height:28px;padding:4px 12px;font-size:12px;border-radius:99px;background:#0b0c0ecc;color:var(--tx);border:1px solid var(--bd)}.hp:not(.h3d){position:relative}
+.zmap{display:grid;grid-template-columns:minmax(120px,42%) 1fr;gap:14px;align-items:start}.zmap svg{width:100%;height:auto;max-height:340px}.zinfo{min-width:0}
+.zleg{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mu);margin:6px 0 12px}.zleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.zpi{background:var(--bg);border:1px solid var(--bd);border-radius:16px;padding:12px;cursor:pointer}.zpi b{display:block;margin:8px 0 2px}.zpi .m{font-size:13px;overflow-wrap:anywhere}
+.zone{cursor:pointer;outline:none}.zone .h{fill:transparent;stroke:var(--ac);stroke-width:2;opacity:0}.zone.sel .h,.zone:focus-visible .h{opacity:1}.zone.bad circle:last-child{animation:zp 1.6s ease-in-out infinite}@keyframes zp{50%{opacity:.45}}
+#fpzw{margin:2px 0 12px}#fpzw summary{cursor:pointer;font-size:14px;padding:6px 0}.pzc{display:flex;flex-wrap:wrap;margin-top:6px}.pzc .chip{font-size:13px}
+@media (prefers-reduced-motion:reduce){.zone.bad circle:last-child{animation:none}}
+/* Lime and dark look: softer cards, rounder corners, floating nav on phone and iPad */
+:root{--bg:#0b0c0e;--card:#16181c;--bd:#25282e;--ac:#c8f560;--cy:#c8f560}
+.c{border-radius:24px}.hts button{border-radius:16px}input,select,textarea{border-radius:12px}
+@media (max-width:1099px){nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;border:1px solid var(--bd);border-radius:28px;background:rgba(22,24,28,.88);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 10px 30px #0009}
+nav button{border-radius:22px;padding:7px 0 6px}nav button.on{background:var(--ac);color:#111}nav button.on svg{color:#111}
+#fab{bottom:calc(82px + env(safe-area-inset-bottom))}#fm{bottom:calc(148px + env(safe-area-inset-bottom))}}
+@media (min-width:760px) and (max-width:1099px){nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 24px))}}
+@media (min-width:1100px){nav button.on{color:var(--tx)}#navi{box-shadow:inset 3px 0 0 var(--ac)}}
 #prt{display:none}
 @media print{html,body{background:#fff!important;color:#111!important;padding:0!important}body>*:not(#prt){display:none!important}#prt{display:block;font:11pt/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111}
 #prt h1{font-size:22pt;margin:0}#prt h2{font-size:13pt;margin:18pt 0 6pt;border-bottom:1px solid #ccc;padding-bottom:3pt}#prt .pn{font-size:14pt;font-weight:700}#prt .phd{display:flex;gap:16pt;align-items:center;margin-bottom:12pt}#prt .pcar{width:180pt;border-radius:8pt}
@@ -269,6 +285,7 @@ main{position:relative;min-height:calc(100dvh - 200px);overflow-x:clip}html,body
 
 <dialog id="dlg"><form id="f"><div class="r"><h2 id="ft"></h2><button type="button" class="lnk" id="fscan" onclick="scanR('log')">📷 Scan receipt</button></div>
 <label for="si">Items done</label><select id="si"></select><div id="pr"></div>
+<details id="fpzw"><summary>Which part of the car? <span class="m">(optional, shows on the car map)</span></summary><div id="fpz" class="pzc"></div></details>
 <div class="row mt"><div><label for="fd" id="ld">Date</label><input id="fd" type="date"></div><div><label for="fo" id="lo">Odometer (km)</label><input id="fo" type="number" inputmode="numeric" min="0"></div></div>
 <div id="wc"><label for="fe">Other costs, e.g. labour (RM)</label><input id="fe" type="number" inputmode="decimal" step="0.01" min="0" oninput="tot()"><div class="r" style="margin-bottom:12px"><b>Total</b><b id="tt"></b></div></div>
 <div id="wr"><div class="row"><div><label for="rpm">Repeat every (months)</label><input id="rpm" type="number" min="0" inputmode="numeric"></div><div><label for="rpk">Repeat every (km)</label><input id="rpk" type="number" min="0" inputmode="numeric"></div></div><label for="rmd">When both a date and km are set</label><select id="rmd"><option value="or">Due at either one (whichever comes first)</option><option value="and">Due only when both are reached</option></select></div>
@@ -367,11 +384,11 @@ $('#cs').innerHTML=cs.length?cs.map(x=>`<option value="${E(x.id)}"${x===car?' se
 $('#av').hidden=!(car&&car.logo);if(car&&car.logo){$('#av').src=car.logo;$('#av').alt=car.name+' logo'}$('#odo').innerHTML=car?odoNow().toLocaleString('en-MY')+'<small>km</small>':'';
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
 {const due=car?rem().filter(t=>st(t)>0):[],nb=document.querySelector('nav [data-t=todo]');nb.dataset.n=due.length||'';nb.dataset.s=due.length?Math.max(...due.map(st)):''}
-const sp=stkPos();$('#v').innerHTML=body();stkAnim(sp)}
+const sp=stkPos();$('#v').innerHTML=body();stkAnim(sp);mount3d()}
 // The HTML for the current tab (used by render, and by swipe to preview the next tab).
 function body(){const car=cur(),L=mine('log');let h='';
 if(tab!=='set'&&!car)h='<p class="m">Add your first car to start logging.</p><button onclick="go(\'set\');openC()">Add a car</button><p class="m mt">Used Garage before? Connect Google Sheets sync or import a backup file in More, and your records come back.</p><button class="g" onclick="openSettings()">Restore my data</button>';
-else if(tab==='fuel')h=safe(fuelTab);else if(tab==='rep')h=safe(reports);else if(tab==='log')h=safe(()=>svcSummary(L))+safe(()=>svcHist(L));
+else if(tab==='fuel')h=safe(fuelTab);else if(tab==='rep')h=safe(reports);else if(tab==='log')h=safe(()=>svcMap(L))+safe(()=>svcSummary(L))+safe(()=>svcHist(L));
 else if(tab==='todo'){const U=rem().sort((a,b)=>st(b)-st(a)||(a.date||'9').localeCompare(b.date||'9'));
 const G=[[2,'Overdue'],[1,'Due soon'],[0,'On track']].map(([k,l])=>[l,U.filter(i=>st(i)===k&&i!==U[0])]).filter(g=>g[1].length&&(!RFL||g[0]===RFL));h=planCard()+safe(docDue)+safe(()=>remTop(U))+safe(()=>remBars(U))+(U.length?G.map(([l,a])=>l==='On track'?`<div class="sh"><span>${l} · ${a.length}</span>${stkB('rem',a.length)}</div>`+stk('rem',a.map(remCard),a.map(i=>i.id+'.'+i.carId),1,a[0]&&a[0].id+'.'+a[0].carId):`<div class="sh"><span>${l}</span><span>${a.length}</span></div>`+a.map(remCard).join('')).join(''):'<p class="m">Nothing coming up. Tap + to add a reminder, or set your roadtax and insurance dates in the car details.</p>')+(planCard()?'':'<button class="g mt" onclick="plan()">Maintenance plan</button>')}
 else h=safe(garageTab);
@@ -385,7 +402,7 @@ function renSvc(id){const x=D.items.find(i=>i.id===(id||($('#ss')||{}).value));i
 function delSvc(id){const x=D.items.find(i=>i.id===(id||($('#ss')||{}).value));if(x&&confirm('Remove "'+x.name+'" from your list?'))setSvc(x.id,{deleted:1})}
 function openF(k,id,pre){kind=k;editId=id||null;doneId=pre?pre.id:null;rmPh=0;
 const L=k==='log',it=id?D.items.find(i=>i.id===id):pre?{item:pre.item,date:today(),odo:odoNow()||'',notes:pre.notes}:L?{date:today(),odo:odoNow()||''}:{};
-sel=new Set((it.item||'').split(', ').filter(Boolean));chips();
+sel=new Set((it.item||'').split(', ').filter(Boolean));chips();PZ=new Set((it.parts||'').split(',').filter(z=>ZP[z]));pzUI();$('#fpzw').open=PZ.size>0;
 $('#ft').textContent=(id?'Edit ':'Add ')+(L?'service':'reminder');$('#ld').textContent=L?'Date':'Due date';$('#lo').textContent=L?'Odometer (km)':'Due at (km)';
 $('#wc').hidden=$('#wp').hidden=!L;$('#wr').hidden=L;$('#rpm').value=it.rpm||'';$('#rpk').value=it.rpk||'';$('#rmd').value=it.mode||'or';$('#rp').hidden=!it.ph;$('#vp').hidden=!(it.ph&&id);$('#pv').innerHTML='';$('#fp').value='';$('#fd').required=L;$('#fx').hidden=!id;payUI('fpw',L?it:null);$('#wsh').hidden=$('#fscan').hidden=!L;$('#fsh').value=L?(it.shop||''):'';$('#shl').innerHTML=shops().map(x=>`<option value="${E(x.name)}">`).join('');$('#fa').hidden=!(id&&L);
 $('#fd').value=it.date||'';$('#fo').value=it.odo||'';$('#fe').value=it.prices?(it.other||''):(it.cost||'');PR={...(it.prices||{})};prices();$('#fn').value=it.notes||'';$('#dlg').showModal()}
@@ -394,7 +411,7 @@ const shrink=(f,m=1200,t='image/jpeg',q=.8)=>new Promise((r,j)=>{const i=new Ima
 $('#f').onsubmit=async e=>{e.preventDefault();if(!sel.size)return alert('Pick at least one item, or add your own.');if(kind==='log'&&!okOdo(+$('#fo').value,editId))return;
 const g=i=>$('#'+i).value.trim(),now=Date.now();let it=editId&&D.items.find(i=>i.id===editId);
 if(!it){it={id:uid(),kind,carId:cur().id,by:WHO()};D.items.push(it)}
-Object.assign(it,kind==='log'?{shop:g('fsh')}:{},{item:[...sel].join(', '),date:g('fd'),odo:g('fo')?+g('fo'):'',...(kind==='log'?(()=>{const pr={};sel.forEach(n=>{if(+PR[n])pr[n]=+PR[n]});const o=+g('fe')||0,c=Object.values(pr).reduce((a,v)=>a+v,0)+o;return{prices:pr,other:o,cost:c||''}})():{cost:''}),notes:g('fn'),updated:now,...(kind==='log'?payOf('fpw'):{}),...(kind==='todo'?{rpm:+g('rpm')||0,rpk:+g('rpk')||0,mode:$('#rmd').value}:{})});
+Object.assign(it,kind==='log'?{shop:g('fsh')}:{},{item:[...sel].join(', '),parts:[...PZ].join(','),date:g('fd'),odo:g('fo')?+g('fo'):'',...(kind==='log'?(()=>{const pr={};sel.forEach(n=>{if(+PR[n])pr[n]=+PR[n]});const o=+g('fe')||0,c=Object.values(pr).reduce((a,v)=>a+v,0)+o;return{prices:pr,other:o,cost:c||''}})():{cost:''}),notes:g('fn'),updated:now,...(kind==='log'?payOf('fpw'):{}),...(kind==='todo'?{rpm:+g('rpm')||0,rpk:+g('rpk')||0,mode:$('#rmd').value}:{})});
 const f=$('#fp').files[0];
 if(f){try{const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name);await kv('put','p:'+it.id,pdf?await rd(f):await rcpt(f));it.ph=1;it.pt=pdf?'pdf':'img';if(it.rid){D.cfg.drop=[...(D.cfg.drop||[]),it.rid];it.rid=''}}catch(x){alert('Could not read that file.')}}else if(rmPh){it.ph=0;it.pt='';if(it.rid){D.cfg.drop=[...(D.cfg.drop||[]),it.rid];it.rid=''}kv('put','p:'+it.id,null)}
 if(doneId){const t=D.items.find(i=>i.id===doneId);if(t){t.deleted=1;t.updated=now;if(t.rpm||t.rpk){const n=new Date(it.date+'T00:00:00Z');if(t.rpm)n.setUTCMonth(n.getUTCMonth()+t.rpm);D.items.push({id:uid(),kind:'todo',carId:t.carId,item:t.item,notes:t.notes,rpm:t.rpm,rpk:t.rpk,mode:t.mode,date:t.rpm?n.toISOString().slice(0,10):'',odo:t.rpk&&it.odo?it.odo+t.rpk:'',cost:'',updated:now})}}doneId=null}
@@ -942,7 +959,7 @@ const badge=top?[['All good','s0','✓'],['Due soon','s1','⏰'],['Overdue','s2'
 let nx='—',nl='Next due';if(top){const{dk,dd}=dl(top);if(top.odo&&dk!==null&&(dd===null||dk<=0||!top.date))nx=fmtN(top.odo)+'<small>km</small>';else if(top.date)nx=E(sd(top.date));nl=top.virtual?top.item.replace(/ renewal$/,''):'Next due'}
 const ef=effs(mine('fuel')),av=ef.length?ef.reduce((a,e)=>a+e.km,0)/ef.reduce((a,e)=>a+e.l,0):0,lf=mine('fuel').filter(i=>i.odo).sort((a,b)=>b.odo-a.odo)[0],T=+c.tank||0,left=T&&av&&lf?Math.max(0,T*av-Math.max(0,odoNow()-lf.odo)):null,h=hs();
 return `<div class="c hero2"><div class="r" style="align-items:flex-start"><div style="min-width:0"><div class="hk">${E(sub||'My car')}</div><div class="ht">${E(c.name)}</div>${specTag(c)}</div><span class="hb ${badge[1]}" onclick="go('todo')">${badge[2]?badge[2]+' ':''}${badge[0]}</span></div>
-<div class="hp${ph?'':' none'}" onclick="${ph?`photoMenu('${E(c.id)}')`:carQ(c)?`photoPick('${E(c.id)}')`:`openC('${E(c.id)}')`}">${ph?`<img src="${ph}" alt="${E(c.name)}">`:`<svg viewBox="0 0 240 90" aria-hidden="true"><path d="M20 66h200M44 66c0-10 8-18 18-18s18 8 18 18M160 66c0-10 8-18 18-18s18 8 18 18M30 58l10-20c4-6 10-10 18-10h70c10 0 18 4 26 10l24 14c10 2 18 4 24 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${carQ(c)?'Find a photo of your car':'Add a photo of your car'}</span>`}</div>${ph&&c.phsrc?`<div class="hsrc">${E(c.phsrc)}</div>`:''}
+${D.cfg.hv!=='ph'&&!C3F?`<div class="hp h3d" id="c3dh" aria-label="3D model of ${E(c.name)}, drag to turn"><button class="hvb" onclick="hv('ph')">Photo</button></div>`:`<div class="hp${ph?'':' none'}" onclick="${ph?`photoMenu('${E(c.id)}')`:carQ(c)?`photoPick('${E(c.id)}')`:`openC('${E(c.id)}')`}">${ph?`<img src="${ph}" alt="${E(c.name)}">`:`<svg viewBox="0 0 240 90" aria-hidden="true"><path d="M20 66h200M44 66c0-10 8-18 18-18s18 8 18 18M160 66c0-10 8-18 18-18s18 8 18 18M30 58l10-20c4-6 10-10 18-10h70c10 0 18 4 26 10l24 14c10 2 18 4 24 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${carQ(c)?'Find a photo of your car':'Add a photo of your car'}</span>`}${C3F?'':`<button class="hvb" onclick="event.stopPropagation();hv('3d')">3D</button>`}</div>`}${ph&&c.phsrc&&(D.cfg.hv==='ph'||C3F)?`<div class="hsrc">${E(c.phsrc)}</div>`:''}
 <div class="hts"><button onclick="setOdo()"><span>Odometer ✎</span><b>${fmtN(odoNow())}<small>km</small></b></button><button onclick="go('todo')"><span>${E(nl)}</span><b>${nx}</b></button>${left!==null?`<button onclick="go('fuel')"><span>Fuel left</span><b>~${fmtN(left)}<small>km</small></b></button>`:`<button onclick="hsD()"><span>Health</span><b>${h?h.s:'—'}</b></button>`}</div></div>${heroAlert(top,s)}`}
 function heroAlert(t,s){if(!t||s<1)return '';const{dd,dk}=dl(t),why=[];
 if(dk!==null&&dk<=(s===2?0:500))why.push(dk<=0?'Overdue by '+km(-dk)+' (due at '+km(t.odo)+')':km(dk)+' left (due at '+km(t.odo)+')');
@@ -1247,7 +1264,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.05e',CODE_V=8;let DRE='',MISS=[];
+const APP_V='2026.12.05g',CODE_V=8;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
@@ -1258,7 +1275,7 @@ catch(e){throw new Error(e.name==='AbortError'?'no reply from Google after '+Mat
 const tx=await r.text();let j;try{j=JSON.parse(tx)}catch(e){throw new Error(/<html/i.test(tx)?'Google sent a web page instead of data. Check the web app link and that access is set to Anyone':'unreadable reply from Google')}
 if(j&&j.error)throw new Error(j.error);return j}
 const NUMF=['mxk','mxl','amt','n','rate','inst','lead','budget','odo','cost','ppl','litres','tank','rpm','rpk','other','updated','full','ph','deleted'],DATEF=['mxd','date','rtax','ins','odoAt','sz'],IDF=['id','carId','rid'],
-STRF={mxr:80,make:40,trim:40,body:20,gear:12,cond:8,by:30,pay:2,acct:80,acctA:1,typ:6,to:30,shop:80,cat:10,phone:20,model:80,phsrc:200,phq:80,finLoan:80,finIns:80,lm:4,dtype:12,ref:60,kind:8,item:300,name:120,plate:20,year:8,colour:40,engine:40,notes:1000,brand:40,state:40,area:80,ftype:30,place:120,mode:4,pt:4,icon:8};
+STRF={parts:200,mxr:80,make:40,trim:40,body:20,gear:12,cond:8,by:30,pay:2,acct:80,acctA:1,typ:6,to:30,shop:80,cat:10,phone:20,model:80,phsrc:200,phq:80,finLoan:80,finIns:80,lm:4,dtype:12,ref:60,kind:8,item:300,name:120,plate:20,year:8,colour:40,engine:40,notes:1000,brand:40,state:40,area:80,ftype:30,place:120,mode:4,pt:4,icon:8};
 function clean(i){if(!i||typeof i!=='object'||Array.isArray(i))return null;if(typeof i.id!=='string'||!/^[\w.:-]{1,80}$/.test(i.id))return null;if(!['car','log','fuel','todo','svc','logo','doc','loan','shop','exp','wal'].includes(i.kind))return null;const o={};
 for(const k of Object.keys(i)){const v=i[k];
 if(NUMF.includes(k)){if(v==='')o[k]='';else if(v!=null&&v!==''){const n=+v;if(isFinite(n))o[k]=n}}
@@ -1369,6 +1386,86 @@ function tokCopy(){const v=($('#s_tok')||{}).value||'';if(!v)return toast('No se
 async function saveConn(){const u=$('#s_url').value.trim(),t=$('#s_tok').value.trim();if(u&&!okUrl(u))return toast('That link should start with https://script.google.com/macros/s/ and end with /exec');
 D.cfg.url=u;D.cfg.token=t;save();pill();if(!u)return openSettings();toast('Connecting…');await sync(1);openSettings();diag()}
 function setSV(v){D.cfg.sv=v;save();buzz(5);render()}
+// 3D car for the hero card. Shapes are built in code from each car's side profile (x front→back, y up), no model file.
+// Shapes follow photos of each car: lower body up to the window line, a narrower cabin on top, side glass set into it.
+const P_SEDAN={low:[[-2.2,.3],[-2.24,.56],[-2.18,.76],[-1.4,.93],[-.88,1.0],[1.66,1.1],[2.1,1.07],[2.2,.86],[2.19,.3]],cab:[[-.92,.99],[-.1,1.45],[.5,1.49],[1.05,1.45],[1.74,1.08]],ax:[-1.33,1.15],wr:.34,rim:.25,w:1.62,
+head:{s:[.07,.07,.46],y:.86,z:.5},tail:{s:[.06,.08,.4],y:.96,z:.52},grille:{s:[.06,.2,1.0],y:.58},bar:1,intake:{s:[.06,.1,1.1],y:.44},mir:0,spokes:10,col:'#4a4e57'},
+CAR3={persona:P_SEDAN,// Persona 2023: sharp nose, black grille with a chrome bar, slim LED lamps, black mirrors, two-tone alloys
+saga:{low:[[-2.12,.3],[-2.15,.55],[-2.08,.74],[-1.4,.88],[-.92,.95],[1.42,.99],[2.02,.97],[2.12,.74],[2.1,.3]],cab:[[-.95,.94],[-.2,1.46],[.35,1.5],[.9,1.47],[1.5,.98]],ax:[-1.3,1.2],wr:.32,rim:.22,w:1.54,
+head:{s:[.08,.17,.4],y:.76,z:.48},tail:{s:[.06,.2,.32],y:.84,z:.52},grille:{s:[.06,.1,.5],y:.74,chrome:1},intake:{s:[.06,.1,.7],y:.5},mir:1,spokes:5,col:'#3d86c6'},// Saga BLM: round nose, tall glass, big swept lamps, body-colour bumper and mirrors
+sedan:{...P_SEDAN,col:'#9aa3ad'},
+hatch:{...P_SEDAN,low:[[-1.9,.36],[-1.94,.6],[-1.86,.8],[-1.05,.95],[-.54,1.02],[1.66,1.1],[1.74,.92],[1.74,.36]],cab:[[-.58,1.0],[.1,1.45],[1.2,1.47],[1.64,1.3],[1.68,1.08]],ax:[-1.2,1.12],wr:.31,rim:.22,w:1.54,tail:{s:[.06,.14,.3],y:1.0,z:.55},col:'#9aa3ad'},
+suv:{...P_SEDAN,low:[[-2.1,.5],[-2.14,.8],[-2.06,1.0],[-1.2,1.12],[-.64,1.18],[1.95,1.24],[2.06,1.02],[2.06,.5]],cab:[[-.68,1.16],[-.05,1.62],[1.4,1.66],[1.95,1.52],[1.98,1.22]],ax:[-1.3,1.25],wr:.38,rim:.27,w:1.76,head:{s:[.07,.1,.48],y:1.0,z:.56},tail:{s:[.06,.18,.3],y:1.12,z:.62},grille:{s:[.06,.24,1.0],y:.76},intake:{s:[.06,.12,1.2],y:.56},col:'#9aa3ad'}},
+CCOL=[[/black|hitam/i,'#1d2026'],[/white|putih/i,'#e9ecef'],[/silver|perak/i,'#9aa3ad'],[/gr[ae]y|kelabu/i,'#4a4e57'],[/maroon/i,'#6d1f2a'],[/red|merah/i,'#b3262d'],[/blue|biru/i,'#3d86c6'],[/green|hijau/i,'#2f6b4a'],[/yellow|kuning/i,'#e2b93b'],[/orange|oren|jingga/i,'#d9662b'],[/brown|coklat/i,'#6b4a33'],[/gold|champagne|beige/i,'#c9a86a'],[/purple|ungu/i,'#5b3f7f']];
+const carKey=c=>{const t=[c.make,c.model,c.name].join(' '),b=c.body||'';return /persona/i.test(t)?'persona':/saga/i.test(t)?'saga':/SUV|Crossover|MPV|Pickup|Van/.test(b)?'suv':/Hatch|Coupe|Convertible/.test(b)?'hatch':'sedan'},
+carCol=(c,k)=>{const x=CCOL.find(([r])=>r.test(c.colour||''));return x?x[1]:CAR3[k].col};
+let C3=null,C3F=!window.WebGLRenderingContext,C3L=null;
+const three=()=>C3L=C3L||new Promise((ok,no)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.integrity='sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{C3L=null;no()};document.head.appendChild(s)});
+function hv(v){D.cfg.hv=v;save();render()}
+// Puts the one live 3D view into the hero after each render, so the WebGL context is made once.
+function mount3d(){const h=document.querySelector('#v #c3dh');if(!h)return;const c=cur(),k=carKey(c);
+if(!window.THREE)return void three().then(render,()=>{C3F=1;render()});
+try{C3=C3||makeCar()}catch(x){C3=null}if(!C3){C3F=1;return render()}
+h.prepend(C3.el);C3.build(k,carCol(c,k));C3.size()}
+function makeCar(){const el=document.createElement('div');el.className='c3d';el.setAttribute('role','img');
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;el.appendChild(R.domElement);
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,2,.1,100);C.position.set(4.8,2.1,4.8);C.lookAt(0,.6,0);
+S.add(new THREE.HemisphereLight(0xffffff,0x334,0.9));const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(4,7,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);S.add(sun);const rimL=new THREE.DirectionalLight(0xc8f560,.45);rimL.position.set(-5,2,-4);S.add(rimL);
+const gp=new THREE.Mesh(new THREE.PlaneGeometry(14,14),new THREE.ShadowMaterial({opacity:.35}));gp.rotation.x=-Math.PI/2;gp.receiveShadow=true;S.add(gp);
+const M3=(o)=>new THREE.MeshStandardMaterial(o),paint=M3({color:0xffffff,metalness:.55,roughness:.3}),glass=M3({color:0x0d1117,metalness:.9,roughness:.08}),dark=M3({color:0x15171a,roughness:.8}),chrome=M3({color:0xd9dde3,metalness:1,roughness:.25}),lamp=M3({color:0xffffff,emissive:0xfff3c4,emissiveIntensity:.8}),red=M3({color:0xff2a2a,emissive:0xaa0000,emissiveIntensity:.7});
+let g=new THREE.Group(),key='';S.add(g);
+const shape=(pts,round)=>{const sh=new THREE.Shape();sh.moveTo(...pts[0]);if(round){sh.lineTo(...pts[1]);sh.splineThru(pts.slice(2,-1).map(p=>new THREE.Vector2(...p)));sh.lineTo(...pts[pts.length-1])}else pts.slice(1).forEach(p=>sh.lineTo(...p));return sh};
+const box=(s,m,x,y,z,rz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(...s),m);o.position.set(x,y,z);if(rz)o.rotation.z=rz;o.castShadow=true;g.add(o);return o};
+const pane=(a,b,w)=>{const dx=b[0]-a[0],dy=b[1]-a[1];box([.04,Math.hypot(dx,dy),w],glass,(a[0]+b[0])/2,(a[1]+b[1])/2,0,Math.atan2(-dx,dy))};
+function build(k,col){paint.color.set(col);if(key===k)return;key=k;const M=CAR3[k],ry=g.rotation.y||1.2;S.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());g=new THREE.Group();g.rotation.y=ry;S.add(g);const hw=M.w/2;
+const ext=(pts,d,m,bev)=>{const o=new THREE.Mesh(new THREE.ExtrudeGeometry(shape(pts,1),{depth:d,bevelEnabled:!!bev,bevelThickness:bev,bevelSize:bev,bevelSegments:4,curveSegments:12}),m);o.geometry.translate(0,0,-d/2);o.castShadow=true;g.add(o);return o};
+// Glass fills the cabin, leaving thin pillars and the roof in body colour, as on the real cars.
+const cw=M.w-.44,n=M.cab.length-1,W=M.cab.map(([x,y],i)=>i===0?[x+.12,y+.03]:i===n?[x-.1,y+.03]:[x,y-.05]);ext(M.low,M.w-.12,paint,.06);ext(M.cab,cw,paint,.04);ext(W,cw+.12,glass,0);
+pane(W[0],W[1],cw-.04);pane(W[n-1],W[n],cw-.06);box([.07,W[1][1]-W[0][1],cw+.14],dark,(W[1][0]+W[n-1][0])/2,(W[0][1]+W[1][1])/2,0);// B-pillar
+const fx=M.low[1][0]-.04,rx=M.low[M.low.length-2][0]+.02,lo=M.low[0][1]+.04;
+[1,-1].forEach(sd=>{box(M.head.s,lamp,fx+.05,M.head.y,sd*M.head.z);box([.34,M.head.s[1]*.8,.05],lamp,fx+.26,M.head.y-.01,sd*(hw-.04)).rotation.y=sd*.18;box(M.tail.s,red,rx,M.tail.y,sd*M.tail.z);box([.22,.04,.05],red,rx-.12,M.tail.y,sd*(hw-.04));
+box([.2,.13,.14],M.mir?paint:dark,M.cab[0][0]+.12,M.cab[0][1]+.06,sd*(hw+.04))});
+box(M.grille.s,M.grille.chrome?chrome:dark,fx,M.grille.y,0);if(M.bar)box([.07,.035,M.grille.s[2]*.9],chrome,fx-.01,M.grille.y+M.grille.s[1]/2+.03,0);box(M.intake.s,dark,fx+.02,M.intake.y,0);
+box([.16,.18,M.w+.04],dark,M.low[0][0]-.02,lo,0);box([.16,.18,M.w+.04],dark,M.low[M.low.length-1][0]+.02,lo,0);
+box([M.ax[1]-M.ax[0]-.6,.1,M.w+.06],dark,(M.ax[0]+M.ax[1])/2,lo-.03,0);
+[0,1].forEach(i=>[1,-1].forEach(sd=>{const wg=new THREE.Group(),t=new THREE.Mesh(new THREE.CylinderGeometry(M.wr,M.wr,.24,28),dark);t.rotation.x=Math.PI/2;t.castShadow=true;wg.add(t);
+const rm=new THREE.Mesh(new THREE.CylinderGeometry(M.rim,M.rim,.25,24),chrome);rm.rotation.x=Math.PI/2;wg.add(rm);
+for(let s=0;s<M.spokes;s++){const sp=new THREE.Mesh(new THREE.BoxGeometry(M.spokes>6?.04:.07,M.rim*1.85,.02),dark);sp.rotation.z=s*Math.PI*2/M.spokes;sp.position.z=sd*.13;wg.add(sp)}
+wg.position.set(M.ax[i],M.wr,sd*(hw-.06));g.add(wg)}))}
+let drag=0,lx=0,vel=.004;const auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+el.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-lx)*.01;g.rotation.y+=d;vel=d;lx=e.clientX});el.addEventListener('pointerup',()=>drag=0);el.addEventListener('pointercancel',()=>drag=0);
+function size(){const w=el.clientWidth||300,h=el.clientHeight||200;R.setSize(w,h,false);C.aspect=w/h;C.fov=w/h<1.6?40:31;C.updateProjectionMatrix()}
+addEventListener('resize',size);
+(function loop(){requestAnimationFrame(loop);if(!document.hidden&&el.isConnected&&el.offsetParent){if(!drag){vel+=((auto?.004:0)-vel)*.03;g.rotation.y+=vel}R.render(S,C)}})();
+return{el,size,build}}
+
+// Car map in the Services tab: which part was serviced, is due soon, or is overdue, seen from the top.
+const ZP={oil:[110,72,'Engine oil','🛢️'],coolant:[110,40,'Radiator','🌡️'],lights:[110,20,'Lights','💡'],battery:[70,92,'Battery','🔋'],gear:[110,118,'Gearbox','⚙️'],wiper:[82,168,'Wipers','🌧️'],ac:[140,176,'Aircond','❄️'],
+tyreFL:[30,96,'Front left tyre','🛞'],tyreFR:[190,96,'Front right tyre','🛞'],tyreRL:[30,340,'Rear left tyre','🛞'],tyreRR:[190,340,'Rear right tyre','🛞'],
+brakeFL:[30,110,'Front left brake','🛑'],brakeFR:[190,110,'Front right brake','🛑'],brakeRL:[30,354,'Rear left brake','🛑'],brakeRR:[190,354,'Rear right brake','🛑']},
+WH=['FL','FR','RL','RR'],
+ZRX=[[/brake fluid/i,0],[/oil|filter minyak/i,'oil'],[/coolant|radiator/i,'coolant'],[/battery|bateri/i,'battery'],[/air ?cond|a\/c|cabin/i,'ac'],[/wiper/i,'wiper'],[/gear|cvt|atf|transmission|dct/i,'gear'],[/light|bulb|lamp|lampu/i,'lights'],[/tyre|tire|tayar/i,'tyre'],[/brake|pad|disc/i,'brake']];
+// Parts an entry touches: the ones picked in the form, else guessed from the item names (tyres and brakes then mean all four).
+function zonesOf(i){if(i.parts)return i.parts.split(',').filter(z=>ZP[z]);const z=new Set;(i.item||'').split(', ').forEach(n=>{const m=ZRX.find(([r])=>r.test(n));if(m&&m[1])(m[1]==='tyre'||m[1]==='brake'?WH.map(w=>m[1]+w):[m[1]]).forEach(x=>z.add(x))});return[...z]}
+function zmap(L){const Z={},put=(z,o)=>{const p=Z[z];if(!p||o.s>p.s)Z[z]=o};
+L.forEach(i=>{if(dsince(i.date)<=365)zonesOf(i).forEach(z=>{const p=Z[z];if(!p||i.date>p.i.date)Z[z]={s:0,i}})});
+rem().filter(r=>!r.virtual&&st(r)).forEach(r=>zonesOf(r).forEach(z=>put(z,{s:st(r),i:r})));return Z}
+function svcMap(L){const c=cur();if(!c)return '';const Z=zmap(L),ks=Object.keys(Z);if(!ks.length)return '';const k=carKey(c),col=carCol(c,k),nose=k==='saga'?30:k==='persona'?10:16,n=[0,1,2].map(s=>ks.filter(z=>Z[z].s===s).length),sel=ks.includes(ZSEL)?ZSEL:ks.sort((a,b)=>Z[b].s-Z[a].s)[0];
+return `<div class="c zmap"><svg viewBox="0 0 220 440" aria-label="Top view of ${E(c.name)}"><defs><linearGradient id="zbd" x1="0" x2="1"><stop offset="0" stop-color="${col}" stop-opacity=".55"/><stop offset=".5" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".55"/></linearGradient></defs>
+${[[30,96],[190,96],[30,340],[190,340]].map(([x,y])=>`<rect x="${x-13}" y="${y-30}" width="26" height="60" rx="8" fill="#0a0a0b"/>`).join('')}
+<path d="M48 ${20+nose} Q48 12 ${60+nose} 10 L${160-nose} 10 Q172 12 172 ${20+nose} L176 190 L174 400 Q172 428 150 430 L70 430 Q48 428 46 400 L44 190 Z" fill="url(#zbd)" stroke="var(--bd)" stroke-width="2"/>
+<path d="M62 150 Q110 128 158 150 L152 196 Q110 186 68 196 Z" fill="#0d1117" opacity=".9"/><rect x="68" y="200" width="84" height="120" rx="14" fill="${col}" stroke="#0d1117" stroke-opacity=".25"/><path d="M68 326 Q110 336 152 326 L158 362 Q110 376 62 362 Z" fill="#0d1117" opacity=".9"/>
+<rect x="56" y="12" width="26" height="8" rx="3" fill="#fff3c4"/><rect x="138" y="12" width="26" height="8" rx="3" fill="#fff3c4"/><rect x="58" y="420" width="24" height="7" rx="3" fill="#ff3b3b"/><rect x="138" y="420" width="24" height="7" rx="3" fill="#ff3b3b"/>
+${ks.map(z=>{const[x,y,l]=ZP[z],s=Z[z].s;return `<g class="zone${s===2?' bad':''}${z===sel?' sel':''}" data-z="${z}" tabindex="0" role="button" aria-label="${E(l)}: ${['Serviced','Due soon','Overdue'][s]}" onclick="zpick('${z}')" onkeydown="(event.key==='Enter'||event.key===' ')&&(event.preventDefault(),zpick('${z}'))"><circle class="h" cx="${x}" cy="${y}" r="15"/><circle cx="${x}" cy="${y}" r="9" fill="${['var(--grn)','var(--amb)','var(--red)'][s]}" stroke="var(--card)" stroke-width="3"/></g>`}).join('')}</svg>
+<div class="zinfo"><div class="ct">Car map</div><div class="zleg">${[['Overdue','var(--red)',2],['Due soon','var(--amb)',1],['Serviced','var(--grn)',0]].map(([l,cl,s])=>`<span><i style="background:${cl}"></i>${l} · ${n[s]}</span>`).join('')}</div><div id="zpi">${zinfo(Z,sel)}</div></div></div>`}
+let ZSEL='';
+function zinfo(Z,z){const o=Z[z];if(!o)return '';const i=o.i,s=o.s,f=(i.item||'').split(', ')[0];
+return `<div class="zpi" onclick="toPart(this.dataset.f)" data-f="${E(f)}"><span class="tag s${s}">${['Serviced','Due soon','Overdue'][s]}</span><b>${E(ZP[z][3]+' '+ZP[z][2])}</b><div class="m">${E(i.item||'')}</div><div class="m">${s?E(lf(i)):E([fd(i.date),i.odo?fmtN(i.odo)+' km':'',+i.cost?rm(+i.cost):''].filter(Boolean).join(' · '))}</div></div>`}
+function zpick(z){ZSEL=z;document.querySelectorAll('#v .zone').forEach(g=>g.classList.toggle('sel',g.dataset.z===z));const p=document.querySelector('#v #zpi');if(p)p.innerHTML=zinfo(zmap(mine('log')),z)}
+// Part picker in the service and reminder form: tie an entry to one wheel, or any part on the car map.
+let PZ=new Set;
+function pzUI(){$('#fpz').innerHTML=Object.keys(ZP).map(z=>`<span class="chip${PZ.has(z)?' on':''}" role="button" tabindex="0" aria-pressed="${PZ.has(z)}" onclick="pzT('${z}')" onkeydown="(event.key==='Enter'||event.key===' ')&&(event.preventDefault(),pzT('${z}'))">${ZP[z][3]} ${ZP[z][2]}</span>`).join('')}
+function pzT(z){PZ.has(z)?PZ.delete(z):PZ.add(z);pzUI()}
 function parts(L){const c={},R=rem().filter(r=>!r.virtual),its=i=>(i.item||'').split(', ').filter(Boolean);
 L.forEach(i=>its(i).forEach(n=>{const x=c[n]=c[n]||{n,cnt:0,sp:0,last:''};x.cnt++;const h=i.prices&&Object.keys(i.prices).length;x.sp+=h?+(i.prices[n]||0):(+i.cost||0)/its(i).length;if((i.date||'')>x.last)x.last=i.date||''}));
 R.forEach(r=>its(r).forEach(n=>{c[n]=c[n]||{n,cnt:0,sp:0,last:''};c[n].r=r}));
@@ -1436,7 +1533,7 @@ const T=['rep','log','fuel','todo','set'],m=document.querySelector('main'),v=$('
 const reset=()=>{if(!S)return;[v,S.pp,S.pn].forEach(e=>{if(e){e.style.transition='';e.style.transform=''}});if(S.pp)S.pp.remove();if(S.pn)S.pn.remove();m.classList.remove('swp');S=null};
 const panel=t=>{if(!t)return null;const d=document.createElement('div');d.className='w swpan';d.setAttribute('aria-hidden','true');d.inert=true;d.innerHTML=viewOf(t);d.style.top=Math.max(0,scrollY-m.offsetTop)+'px';m.appendChild(d);return d};
 const place=dx=>{const W=S.w+24;v.style.transform=`translate3d(${dx}px,0,0)`;if(S.pp)S.pp.style.transform=`translate3d(${dx-W}px,0,0)`;if(S.pn)S.pn.style.transform=`translate3d(${dx+W}px,0,0)`};
-document.addEventListener('touchstart',e=>{if(S&&S.anim)return;reset();const t=e.touches[0];if(e.touches.length>1||document.querySelector('dialog[open]')||e.target.closest('header,nav,dialog,#fab,#fm,#toast,input,select,textarea,svg,.ins,.fr,.cars,.ftabs,.fpr,.seg2,.ddl')||(window.visualViewport&&visualViewport.scale>1.01))return;
+document.addEventListener('touchstart',e=>{if(S&&S.anim)return;reset();const t=e.touches[0];if(e.touches.length>1||document.querySelector('dialog[open]')||e.target.closest('header,nav,dialog,.c3d,#fab,#fm,#toast,input,select,textarea,svg,.ins,.fr,.cars,.ftabs,.fpr,.seg2,.ddl')||(window.visualViewport&&visualViewport.scale>1.01))return;
 S={x:t.clientX,y:t.clientY,lock:0,dx:0,h:[[t.clientX,performance.now()]]}},{passive:true});
 document.addEventListener('touchmove',e=>{if(!S||S.anim)return;if(e.touches.length>1){if(S.lock){S.anim=1;place(0);setTimeout(reset,0)}else S=null;return}const t=e.touches[0],dx=t.clientX-S.x,dy=t.clientY-S.y;
 if(!S.lock){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(Math.abs(dy)*1.1>=Math.abs(dx)){S=null;return}S.lock=1;S.i=T.indexOf(tab);S.w=v.offsetWidth;S.pp=panel(T[S.i-1]);S.pn=panel(T[S.i+1]);m.classList.add('swp');S.x=t.clientX-dx}
