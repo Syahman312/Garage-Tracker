@@ -1291,7 +1291,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.06c',CODE_V=10;let DRE='',MISS=[];
+const APP_V='2026.12.06d',CODE_V=10;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
@@ -1460,7 +1460,7 @@ const smooth=geo=>{const p=geo.attributes.position,m=new Map,pos=[],idx=[];for(l
 const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setIndex(idx);o.computeVertexNormals();geo.dispose();return o};
 const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x||0,y||0,z||0);o.castShadow=true;g.add(o);return o};
 const box=(s,m,x,y,z)=>add(new THREE.BoxGeometry(...s),m,x,y,z);
-function build(k,col){paint.color.set(col);paintB.color.set(col);if(key===k)return;key=k;const M=CAR3[k],ry=g.rotation.y||1.2;S.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());g=new THREE.Group();g.rotation.y=ry;S.add(g);
+function build(k,col){dirty=1;paint.color.set(col);paintB.color.set(col);if(key===k)return;key=k;const M=CAR3[k],ry=g.rotation.y||1.2;S.remove(g);g.traverse(o=>o.geometry&&o.geometry.dispose());g=new THREE.Group();g.rotation.y=ry;S.add(g);
 const hw=M.w/2,n=M.cab.length-1,xf=M.low[1][0],xr=M.low[M.low.length-2][0],tp=M.taper||.16,cb=M.cab[0][1],roof=Math.max(...M.cab.map(p=>p[1])),belt=Math.max(...M.low.map(p=>p[1])),cl=t=>Math.max(0,Math.min(1,t));
 // Width multipliers: narrower toward the nose and tail (plan view), rounded shoulder, cabin leaning in toward the roof.
 const plan=x=>1-tp*cl((xf+.75-x)/.75)**2-tp*.8*cl((x-(xr-.6))/.6)**2,shl=y=>1-.07*cl((y-.6)/(belt-.6))**2,tum=y=>1-.2*cl((y-cb)/(roof-cb));
@@ -1496,11 +1496,14 @@ const lip=new THREE.Mesh(new THREE.TorusGeometry(M.rim,.016,8,48),alloy);lip.pos
 for(let s=0;s<M.spokes;s++){const sp=new THREE.Mesh(new THREE.BoxGeometry(M.spokes>6?.035:.06,M.rim*.95,.03),alloy);const a=s*Math.PI*2/M.spokes;sp.position.set(Math.sin(a)*M.rim*.5,Math.cos(a)*M.rim*.5,sd*.08);sp.rotation.z=-a;wg.add(sp)}
 const hub=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.04,20),chrome);hub.rotation.x=Math.PI/2;hub.position.z=sd*.09;wg.add(hub);
 wg.position.set(ax,M.wr,sd*(zw-.08));g.add(wg)}))}
-let drag=0,lx=0,vel=.004;const auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;
-el.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-lx)*.01;g.rotation.y+=d;vel=d;lx=e.clientX});el.addEventListener('pointerup',()=>drag=0);el.addEventListener('pointercancel',()=>drag=0);
-function size(){const w=el.clientWidth||300,h=el.clientHeight||200;R.setSize(w,h,false);C.aspect=w/h;C.fov=w/h<1.6?40:31;C.updateProjectionMatrix()}
+const auto=!matchMedia('(prefers-reduced-motion:reduce)').matches;let drag=0,lx=0,vel=auto?.004:0,vis=0,dirty=1,last=0;
+el.addEventListener('pointerdown',e=>{drag=1;lx=e.clientX;el.setPointerCapture(e.pointerId)});el.addEventListener('pointermove',e=>{if(!drag)return;const d=(e.clientX-lx)*.01;g.rotation.y+=d;vel=d;lx=e.clientX;dirty=1});el.addEventListener('pointerup',()=>drag=0);el.addEventListener('pointercancel',()=>drag=0);
+function size(){const w=el.clientWidth||300,h=el.clientHeight||200;R.setSize(w,h,false);C.aspect=w/h;C.fov=w/h<1.6?40:31;C.updateProjectionMatrix();dirty=1}
 addEventListener('resize',size);
-(function loop(){requestAnimationFrame(loop);if(!document.hidden&&el.isConnected&&el.offsetParent){if(!drag){vel+=((auto?.004:0)-vel)*.03;g.rotation.y+=vel}R.render(S,C)}})();
+// Draw only while the car is on screen, at most ~30 fps, and only when something moved (saves battery).
+new IntersectionObserver(e=>{vis=e[e.length-1].isIntersecting;dirty=1}).observe(el);
+(function loop(t){requestAnimationFrame(loop);if(document.hidden||!vis||t-last<30)return;const dt=Math.min(3,(t-last)/16.7);last=t;
+if(!drag){vel+=((auto?.004:0)-vel)*Math.min(1,.03*dt);if(Math.abs(vel)>1e-5){g.rotation.y+=vel*dt;dirty=1}}if(dirty){dirty=0;R.render(S,C)}})(0);
 return{el,size,build}}
 
 // Car map in the Services tab: which part was serviced, is due soon, or is overdue, seen from the top.
