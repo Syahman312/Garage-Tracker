@@ -18,7 +18,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.data.gov.my https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org; frame-src blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.data.gov.my https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://accounts.google.com/gsi/; frame-src blob: data: https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
@@ -439,9 +439,9 @@ function commit(){save();render();if(D.cfg.url){clearTimeout(T);T=setTimeout(syn
 function merge(list){list=(Array.isArray(list)?list:[]).map(clean).filter(Boolean);VER++;const m=new Map(D.items.map(i=>[i.id,i]));list.forEach(i=>{const o=m.get(i.id);if(!o||o.updated<i.updated)m.set(i.id,i)});D.items=[...m.values()]}
 let busy=0;async function sync(m){if(busy||(UP&&!m))return;busy=1;try{await sync0(m)}finally{busy=0}}
 async function sync0(manual){const c=D.cfg;if(!c.url){if(manual===1)msg('Paste your web app URL first.');return}
-msg('Syncing…');sy('Syncing…');let de='';if(c.drv){try{await pushFiles()}catch(e){de=e.message;logE('drive',e)}}try{const j=await api({items:D.items,events:c.cal?evs():undefined,drop:c.drv?(c.drop||[]):undefined},60000);
-merge(j.items);if(c.drv)c.drop=[];if(j.bk)c.bk=j.bk;c.sv=j.v||0;c.fails=0;c.lastErr='';c.lastAt=Date.now();c.last=new Date().toLocaleString('en-GB');if(c.cal&&j.cal&&j.cal!=='ok')logE('calendar',j.cal);await save();render();msg('Synced '+c.last+(c.cal?(j.cal==='ok'?' · calendar updated':' · calendar problem: '+j.cal):'')+(de?' · Drive problem: '+de:''));sy('Synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}
-catch(e){c.fails=(c.fails||0)+1;c.lastErr=e.message;logE('sync',e);save();sy('Sync failed');msg('Sync failed: '+e.message+'. Your data is safe on this device.');if(c.fails===3)render()}}
+msg('Syncing…');sy('Syncing…');const t0=Date.now();let de='';if(c.drv){try{await pushFiles()}catch(e){de=e.message;logE('drive',e)}}try{const j=await api({items:D.items,events:c.cal?evs():undefined,drop:c.drv?(c.drop||[]):undefined},60000);
+merge(j.items);if(c.drv)c.drop=[];if(j.bk)c.bk=j.bk;c.sv=j.v||0;c.syncedTo=t0;c.fails=0;c.lastErr='';c.lastAt=Date.now();c.last=new Date().toLocaleString('en-GB');if(c.cal&&j.cal&&j.cal!=='ok')logE('calendar',j.cal);await save();render();msg('Synced '+c.last+(c.cal?(j.cal==='ok'?' · calendar updated':' · calendar problem: '+j.cal):'')+(de?' · Drive problem: '+de:''));sy('Synced '+new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}))}
+catch(e){if(e.g){save();sy('');render();msg(e.message);return}c.fails=(c.fails||0)+1;c.lastErr=e.message;logE('sync',e);save();sy('Sync failed');msg('Sync failed: '+e.message+'. Your data is safe on this device.');if(c.fails===3)render()}}
 async function exp(){const ph={};for(const i of D.items)if(i.ph&&!i.deleted){const p=await kv('get','p:'+i.id);if(p)ph[i.id]=p}
 const b=new Blob([JSON.stringify({v:2,items:D.items,photos:ph})],{type:'application/json'}),f=new File([b],'garage-backup-'+today()+'.json',{type:'application/json'});
 const okx=()=>{D.cfg.lastExport=today();save();toast('Backup file ready')};try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});okx();return}}catch(e){if(e.name==='AbortError')return;logE('export',e)}
@@ -1134,12 +1134,12 @@ function whoCard(){const P=people();if(P.length<2||!cur())return '';const m0=tod
 ['log','fuel','exp'].forEach(k=>mine(k).forEach(i=>{if(!(i.date||'').startsWith(m0))return;const v=+i.cost||0;t[i.by||'Earlier']=(t[i.by||'Earlier']||0)+v;all+=v}));
 const K=Object.keys(t).sort((a,b)=>t[b]-t[a]);if(!all)return '';
 return `<div class="c fz"><div class="m">Who paid · ${new Date(m0+'-01T00:00').toLocaleString('en-GB',{month:'long'})}</div><div class="whob">${K.map((k,j)=>`<i style="flex:${t[k]};background:${['var(--ac)','var(--amb)','#8b5cf6','#64748b'][j%4]}"></i>`).join('')}</div>${K.map((k,j)=>`<div class="r m" style="margin-top:4px"><span><i class="fdot" style="background:${['var(--ac)','var(--amb)','#8b5cf6','#64748b'][j%4]};display:inline-block;margin-right:6px"></i>${E(k)}</span><span>${rm(t[k])} · ${Math.round(t[k]/all*100)}%</span></div>`).join('')}</div>`}
-function joinLink(){const c=D.cfg;return location.origin+location.pathname+'#join='+btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,t:c.token,n:BKS.on?bookName():''}))))}
-function shareSheet(){if(!BKS.on&&!shareSheet.all)return bookSheet();shareSheet.all=0;const c=D.cfg,P=people(),ok=c.url&&c.token;
+function joinLink(){const c=D.cfg;return location.origin+location.pathname+'#join='+btoa(unescape(encodeURIComponent(JSON.stringify({u:c.url,t:c.gOn?'':c.token,n:BKS.on?bookName():''}))))}
+function shareSheet(){if(!BKS.on&&!shareSheet.all)return bookSheet();shareSheet.all=0;const c=D.cfg,P=people(),ok=c.url&&(c.token||c.gOn);
 sheet(`<h2>Share with partner</h2><p class="m">Both phones use the same Google Sheet. You each log fuel, services and tolls, and see each other's entries after a sync. Each entry shows who logged it.</p>
 <label class="f"><span>Your name</span><input id="shme" value="${E(c.me||'')}" maxlength="30" placeholder="e.g. Syahmi" onchange="cf('me',this.value.trim());render()"></label>
 ${ok?`<div class="btns"><button class="btn pri" onclick="shareGo()">Send invite link</button><button class="btn" onclick="shareCopy()">Copy link</button></div>
-<p class="m" style="color:var(--amb)">The link holds your web app link and secret word. Send it only to your partner, in a private chat.</p>
+${c.gOn?'<p class="m" style="color:var(--amb)">Add your partner\'s Gmail in Settings › Members first. Only members can sign in.</p>':'<p class="m" style="color:var(--amb)">The link holds your web app link and secret word. Send it only to your partner, in a private chat.</p>'}
 <p class="m">Your partner opens the link on their phone, enters their name and taps Join. Or they paste the same web app link and secret word in Settings.</p>`
 :`<p class="m" style="color:var(--amb)">Connect Google Sheets sync first (Settings → Connection). Sharing works through your sheet.</p>`}
 ${P.length?`<h3>People</h3>${P.map(n=>`<div class="r m"><span>👤 ${E(n)}${n===WHO()?' (you)':''}</span><span>${(k=>k+(k===1?' entry':' entries'))(D.items.filter(i=>i.by===n&&!i.deleted).length)}</span></div>`).join('')}`:''}
@@ -1291,16 +1291,35 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.06d',CODE_V=10;let DRE='',MISS=[];
+const APP_V='2026.12.06e',CODE_V=11;let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
 async function api(o,ms){if(o&&'ms' in o){ms=o.ms;o={...o};delete o.ms}const c=D.cfg;if(!okUrl(c.url))throw new Error('the web app link must start with https://script.google.com/macros/s/ and end with /exec');
+if(needG())await gFresh();
 const ac=new AbortController(),t=ms===undefined?30000:ms||120000,tm=setTimeout(()=>ac.abort(),t);let r;
-try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token,...o}),signal:ac.signal,referrerPolicy:'no-referrer'})}
+try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token||undefined,idToken:gOK(c)?c.idt.t:undefined,...o}),signal:ac.signal,referrerPolicy:'no-referrer'})}
 catch(e){throw new Error(e.name==='AbortError'?'no reply from Google after '+Math.round(t/1000)+' seconds':navigator.onLine===false?'you are offline':'could not reach Google ('+e.message+')')}finally{clearTimeout(tm)}
 const tx=await r.text();let j;try{j=JSON.parse(tx)}catch(e){throw new Error(/<html/i.test(tx)?'Google sent a web page instead of data. Check the web app link and that access is set to Anyone':'unreadable reply from Google')}
-if(j&&j.error)throw new Error(j.error);return j}
+if(j&&typeof j==='object'){if('cid' in j)c.cid=j.cid;if((j.me||j).auth==='google'){c.gOn=1;c.token=''}else if(j.me)c.gOn=0;if(j.me)c.who=j.me;if(/sign in again|^sign in with|not a member/i.test(j.error||''))c.idt=null;save()}
+if(j&&j.error){const e=new Error(j.error);e.g=needG();throw e}return j}
+// Google sign-in (Google Identity Services). Loaded only after the web app says it has a Client ID.
+let GIS,GW=[];const gOK=c=>!!(c.idt&&c.idt.cid===c.cid&&c.idt.exp>Date.now()+6e4),needG=()=>{const c=D.cfg;return !!(c.url&&c.cid&&c.gOn&&!gOK(c))};
+function gis(cid){return(GIS=GIS||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GIS=0;s.remove();no(new Error('could not load Google sign-in'))};document.head.appendChild(s)})).then(()=>{if(gis.c!==cid){google.accounts.id.initialize({client_id:cid,callback:gCb,auto_select:true,use_fedcm_for_prompt:true});gis.c=cid}})}
+function gCb(r){let p={};try{p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}D.cfg.idt={t:r.credential,exp:(+p.exp||0)*1000,cid:gis.c};save();pill();const w=GW.splice(0);w.forEach(f=>f());if(!w.length&&!busy)sync(1).then(()=>{if($('#st').open)openSettings();render()})}
+// Quiet re-sign-in when the 1-hour Google token runs out. Tried at most every 10 minutes, only while the app is on screen.
+function gFresh(){const c=D.cfg,no=()=>Object.assign(new Error('sign in with Google again (Settings › Connection)'),{g:1});if(document.hidden||Date.now()-(gFresh.t||0)<6e5)return Promise.reject(no());gFresh.t=Date.now();
+return gis(c.cid).then(()=>new Promise((ok,bad)=>{const f=()=>{clearTimeout(t);ok()},t=setTimeout(()=>{GW=GW.filter(x=>x!==f);bad(no())},9000);GW.push(f);google.accounts.id.prompt()}),()=>{throw no()})}
+function gBtn(){const el=$('#gbtn');if(el)gis(D.cfg.cid).then(()=>google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:'signin_with'}),e=>el.textContent=e.message)}
+function gOut(){const c=D.cfg;c.idt=null;c.who=null;save();try{google.accounts.id.disableAutoSelect()}catch(e){}pill();render();openSettings()}
+function acct(){const c=D.cfg;if(!c.url||!c.cid)return '';const w=gOK(c)&&c.who&&c.who.email;
+return w?`<p class="m">✅ Signed in as <b>${E(w)}</b> · ${c.who.role==='owner'?'Owner':'Member'}</p><div class="btns"><button class="btn sm" onclick="memSheet()">👥 Members</button><button class="btn sm" onclick="gOut()">Sign out</button></div>`
+:`<p class="m">${c.gOn?'This garage is members only. Sign in with the Google account the owner added.':'Google sign-in is ready. The first account to sign in here becomes the Owner, then the secret word stops working and only members can sign in.'}</p><div id="gbtn" style="min-height:44px"></div>`}
+async function memSheet(x){sheet('<h2>Members</h2><p class="m">Loading…</p>');let j;try{j=await api({action:'members',...x})}catch(e){return sheet(`<h2>Members</h2><p class="m" style="color:var(--red)">${E(e.message)}</p>`)}
+const own=D.cfg.who&&D.cfg.who.role==='owner'&&D.cfg.gOn;
+sheet(`<h2>Members</h2><p class="m">Only these Google accounts can open this garage's data. Members can use everything but only the owner can change this list.</p>
+${j.members.map(m=>`<div class="r m mt"><span>${m.role==='owner'?'👑':'👤'} ${E(m.name||m.email)}${m.name?`<br><small>${E(m.email)}</small>`:''}</span>${own&&m.role!=='owner'?`<button class="btn sm" data-e="${E(m.email)}" onclick="if(confirm('Remove '+this.dataset.e+'?'))memSheet({del:this.dataset.e})">Remove</button>`:''}</div>`).join('')}
+${own?`<label class="f mt"><span>Add a Google (Gmail) address</span><input id="memE" type="email" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@gmail.com"></label><button class="btn pri" style="width:100%" onclick="const v=$('#memE').value.trim();v?memSheet({add:v}):toast('Type their Gmail address')">Add member</button>`:''}`)}
 const NUMF=['mxk','mxl','amt','n','rate','inst','lead','budget','odo','cost','ppl','litres','tank','rpm','rpk','other','updated','full','ph','deleted'],DATEF=['mxd','date','rtax','ins','odoAt','sz'],IDF=['id','carId','rid'],
 STRF={parts:200,mxr:80,make:40,trim:40,body:20,gear:12,cond:8,by:30,pay:2,acct:80,acctA:1,typ:6,to:30,shop:80,cat:10,phone:20,model:80,phsrc:200,phq:80,finLoan:80,finIns:80,lm:4,dtype:12,ref:60,kind:8,item:300,name:120,plate:20,year:8,colour:40,engine:40,notes:1000,brand:40,state:40,area:80,ftype:30,place:120,mode:4,pt:4,icon:8};
 function clean(i){if(!i||typeof i!=='object'||Array.isArray(i))return null;if(typeof i.id!=='string'||!/^[\w.:-]{1,80}$/.test(i.id))return null;if(!['car','log','fuel','todo','svc','logo','doc','loan','shop','exp','wal'].includes(i.kind))return null;const o={};
@@ -1314,7 +1333,7 @@ else if(k==='pre'&&v&&typeof v==='object'){const q={};for(const[d,x]of Object.en
 else if(k==='prices'&&v&&typeof v==='object'){const p={};for(const[n,x]of Object.entries(v).slice(0,40)){const y=+x;if(isFinite(y))p[String(n).slice(0,120)]=y}o.prices=p}}
 if(o.mode&&o.mode!=='and')o.mode='or';if(o.pt&&o.pt!=='pdf')o.pt='img';return o}
 async function rcpt(f){const sm=await shrink(f,1400,'image/jpeg',.72);return /jpe?g/i.test(f.type)&&f.size<sm.length*.74?rd(f):sm}
-function syncWarn(){const c=D.cfg;return c.url&&(c.fails||0)>=3?`<div class="c cl wn" onclick="openSettings();diag()"><h2 class="ct">⚠️ Sync has failed ${c.fails} times in a row</h2><div class="m">${E(c.lastErr||'')}. Your data is safe on this device. Tap to run a connection check.</div></div>`:''}
+function syncWarn(){const c=D.cfg;if(needG())return `<div class="c cl wn" onclick="openSettings()"><h2 class="ct">🔑 Sign in with Google to sync</h2><div class="m">Your data is safe on this device. Changes wait here and go up once you sign in.</div></div>`;return c.url&&(c.fails||0)>=3?`<div class="c cl wn" onclick="openSettings();diag()"><h2 class="ct">⚠️ Sync has failed ${c.fails} times in a row</h2><div class="m">${E(c.lastErr||'')}. Your data is safe on this device. Tap to run a connection check.</div></div>`:''}
 async function stq(){const e=$('#stq');if(!e)return;try{const p=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():false,q=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
 e.textContent=(p?'Protected':'Can be cleared by the browser')+(q&&q.usage?' · '+(q.usage/1048576).toFixed(1)+' MB':'')}catch(x){e.textContent='Unknown'}}
 const AREA={prices:'Pump prices',photo:'Car photo',scan:'Receipt scan',sync:'Sync',drive:'Google Drive',calendar:'Google Calendar',location:'Location',import:'Import',export:'Export',storage:'Device storage',app:'App',check:'Connection check',restore:'Restore'};let LOGALL=0;
@@ -1335,8 +1354,8 @@ const st2=matchMedia('(display-mode: standalone)').matches||navigator.standalone
 let ps=null;try{ps=navigator.storage&&navigator.storage.persisted?await navigator.storage.persisted():null}catch(e){}add('Device storage protected from clean-up',ps,ps?'':'The browser may clear data when space is low. Keep sync and backups on.');
 const c=D.cfg;if(!c.url){add('Google Sheets sync',false,'Not set up. Add your web app link in More.');return show(1)}
 add('Web app link is a Google Apps Script link',okUrl(c.url),okUrl(c.url)?'':'It should start with https://script.google.com/macros/s/ and end with /exec.');
-add('Secret word is strong',(c.token||'').length>=16,(c.token||'').length>=16?'':'Use at least 16 characters. Tap “Make a strong secret word”.');show();
-try{const h=await api({action:'health'});add('Script reachable and secret word accepted',true);
+if(!c.gOn)add('Secret word is strong',(c.token||'').length>=16,(c.token||'').length>=16?'':'Use at least 16 characters. Tap “Make a strong secret word”.');show();
+try{const h=await api({action:'health'});add(c.gOn?'Script reachable and Google sign-in accepted':'Script reachable and secret word accepted',true);
 add('Code.gs is up to date',(h.v||0)>=CODE_V,(h.v||0)>=CODE_V?'Version '+h.v:'Yours is '+(h.v?'version '+h.v:'an older version')+'. Paste apps-script/Code.gs from the Garage GitHub repo and redeploy.');
 add('Google Sheet',!!h.sheet,h.sheet?glink(h.sheet.url,h.sheet.name)+' · '+h.sheet.rows+' records':'');
 add('Receipts folder in Drive',c.drv?!!h.receipts:null,h.receipts?glink(h.receipts.url,'Open Garage Receipts'):c.drv?'Appears after the first receipt uploads.':'Drive receipts are switched off.');
@@ -1372,10 +1391,12 @@ function snz(id){const t=D.items.find(i=>i.id===id);if(!t)return;const was=t.sz|
 const ago=ms=>{const s=(Date.now()-ms)/1e3;return s<45?'just now':s<3600?`${Math.round(s/60)}m ago`:s<86400?`${Math.round(s/3600)}h ago`:`${Math.round(s/86400)}d ago`};
 let PST='';function pill(st){if(st!==undefined)PST=st;const p=$('#sy'),t=$('#syt');if(!p)return;const c=D.cfg;p.className='pill';
 if(!c.url){p.classList.add('off');t.textContent='Local only';return}
+const w=D.items.filter(i=>(i.updated||0)>(c.syncedTo||c.lastAt||0)).length,ws=w?' · '+w+' waiting':'';
+if(PST!=='busy'&&needG()){p.classList.add('err');t.textContent='Sign in'+ws;return}
 if(PST==='busy'){p.classList.add('busy');t.textContent='Syncing…';return}
-if(navigator.onLine===false){p.classList.add('off');t.textContent='Offline';return}
-if(c.fails){p.classList.add('err');t.textContent='Sync error';return}
-p.classList.add('ok');t.textContent=c.lastAt?'Synced '+ago(c.lastAt):'Ready'}
+if(navigator.onLine===false){p.classList.add('off');t.textContent='Offline'+ws;return}
+if(c.fails){p.classList.add('err');t.textContent='Sync error'+ws;return}
+p.classList.add('ok');t.textContent=(c.lastAt?'Synced '+ago(c.lastAt):'Ready')+ws}
 setInterval(()=>pill(),3e4);addEventListener('online',()=>pill());addEventListener('offline',()=>pill());
 let RFL='';const rmk=n=>{n=+n||0;return n>=1e5?'RM '+Math.round(n/1e3)+'k':n>=1e3?'RM '+(n/1e3).toFixed(1)+'k':'RM '+(n%1?n.toFixed(2):n)};
 const rico=i=>i.id==='rtax'?'🧾':i.id==='ins'?'🛡️':E(ico((i.item||'').split(', ')[0]));
@@ -1385,9 +1406,9 @@ $('#stc').innerHTML=`<h2>Settings</h2>
 <h3>You</h3><label class="f"><span>Name (for the greeting)</span><input id="s_me" value="${E(c.me||'')}" maxlength="30" autocomplete="given-name" onchange="cf('me',this.value.trim());render()"></label>${sw('s_fun',c.fun,'Show badges, level and streak',"cf('fun',this.checked?1:0);render()")}<button class="btn" style="width:100%;margin-top:8px" onclick="shareSheet()">👥 Share with partner${BKS.list.length?' · '+(BKS.list.length+1)+' garages':people().length>1?' · '+people().length+' people':''}</button>
 <h3>Connection</h3>
 <label class="f"><span>Web app link</span><input id="s_url" value="${E(c.url||'')}" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocomplete="off" spellcheck="false"></label>
-<label class="f" for="s_tok"><span>Secret word (same as in Code.gs)</span></label><div class="pw"><input id="s_tok" type="password" value="${E(c.token||'')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="tokLen()"><button type="button" class="pwb" id="s_eye" aria-label="Show secret word" aria-pressed="false" onclick="tokEye()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="pwx" d="M4 4l16 16"/></svg></button><button type="button" class="pwb" aria-label="Copy secret word" onclick="tokCopy()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><p class="m" id="s_tokm" style="margin:6px 0 0"></p>
+${acct()}${c.gOn?'':`<label class="f" for="s_tok"><span>Secret word (same as in Code.gs)</span></label><div class="pw"><input id="s_tok" type="password" value="${E(c.token||'')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="tokLen()"><button type="button" class="pwb" id="s_eye" aria-label="Show secret word" aria-pressed="false" onclick="tokEye()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="pwx" d="M4 4l16 16"/></svg></button><button type="button" class="pwb" aria-label="Copy secret word" onclick="tokCopy()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><p class="m" id="s_tokm" style="margin:6px 0 0"></p>
 ${c.token&&c.token.length<16?'<p class="m" style="color:var(--amb)">Your secret word is short. Someone who finds your web app link could guess it.</p>':''}
-<div class="btns" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">Save &amp; connect</button><button class="btn" onclick="diag()">Run checks</button><button class="btn sm" onclick="mkTok()">🔑 Make a strong secret word</button></div>
+<div class="btns" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">Save &amp; connect</button><button class="btn" onclick="diag()">Run checks</button><button class="btn sm" onclick="mkTok()">🔑 Make a strong secret word</button></div>`}${c.gOn?'<div class="btns" style="margin-top:12px"><button class="btn pri" onclick="saveConn()">Save &amp; connect</button><button class="btn" onclick="diag()">Run checks</button></div>':''}
 <div id="diagOut"></div>
 <h3>Sync</h3><p class="m" id="msg">${c.url?(c.lastAt?'Last synced '+ago(c.lastAt):'Not synced yet')+(c.fails&&c.lastErr?' · '+E(c.lastErr):''):'Not connected. Everything stays on this device until you connect.'}</p>
 <div class="btns"><button class="btn sm" onclick="sync(1).then(openSettings)" ${c.url?'':'disabled'}>↻ Sync now</button></div>
@@ -1405,13 +1426,13 @@ ${LOG.length?`<div class="btns" style="margin-top:8px">${LOG.length>4?`<button c
 <p class="m kbd">Keyboard: <b>1–5</b> switch tabs · <b>F</b> fill-up · <b>S</b> service · <b>R</b> reminder · <b>/</b> search · <b>,</b> settings · <b>Esc</b> close.</p>
 <h3>About</h3><p class="m">Garage ${APP_V}${c.sv?' · script v'+c.sv:''} · Works offline · Your data stays in your own Google account.</p>
 <div class="foot"><button class="btn pri" onclick="$('#st').close()">Done</button></div>`;
-if(!d.open){d.showModal();const a=document.activeElement;if(a&&d.contains(a)&&a.matches('input,textarea'))a.blur()}d.scrollTop=y;stq();tokLen()}
+if(!d.open){d.showModal();const a=document.activeElement;if(a&&d.contains(a)&&a.matches('input,textarea'))a.blur()}d.scrollTop=y;stq();tokLen();gBtn()}
 // Secret word: show it for a moment to check it, or copy it to paste into Code.gs / other devices.
 let TOKT;function tokEye(on){const i=$('#s_tok'),b=$('#s_eye');if(!i)return;on=on===undefined?i.type==='password':on;i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'Hide':'Show')+' secret word');b.classList.toggle('on',on);clearTimeout(TOKT);if(on)TOKT=setTimeout(()=>tokEye(false),30000)}
 function tokLen(){const v=($('#s_tok')||{}).value||'',m=$('#s_tokm');if(!m)return;m.style.color=v&&v.length<16?'var(--amb)':'';m.textContent=!v?'Not set':v.length+' characters'+(v.length<16?' · too short, use at least 16':' · strong length')}
 function tokCopy(){const v=($('#s_tok')||{}).value||'';if(!v)return toast('No secret word yet');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Secret word copied'),()=>{tokEye(true);$('#s_tok').select();toast('Select and copy it')})}
-async function saveConn(){const u=$('#s_url').value.trim(),t=$('#s_tok').value.trim();if(u&&!okUrl(u))return toast('That link should start with https://script.google.com/macros/s/ and end with /exec');
-D.cfg.url=u;D.cfg.token=t;save();pill();if(!u)return openSettings();toast('Connecting…');await sync(1);openSettings();diag()}
+async function saveConn(){const u=$('#s_url').value.trim(),t=$('#s_tok')?$('#s_tok').value.trim():D.cfg.token;if(u&&!okUrl(u))return toast('That link should start with https://script.google.com/macros/s/ and end with /exec');
+if(u!==D.cfg.url)Object.assign(D.cfg,{cid:'',gOn:0,idt:null,who:null});D.cfg.url=u;D.cfg.token=t;save();pill();if(!u)return openSettings();toast('Connecting…');await sync(1);openSettings();diag()}
 function setSV(v){D.cfg.sv=v;save();buzz(5);render()}
 // 3D car for the hero card. Shapes are built in code from each car's side profile (x front→back, y up), no model file.
 // Shapes follow photos of each car: lower body up to the window line, a narrower cabin on top, side glass set into it.

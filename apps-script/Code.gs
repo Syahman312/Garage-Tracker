@@ -1,9 +1,10 @@
-// Garage – Google Apps Script backend, version 10.
+// Garage – Google Apps Script backend, version 11.
 // Sheets sync, Calendar reminders, Maps location, Drive receipts, daily Drive backups, an error log,
 // and (new in 7) a read-only Finance link: the car loan balance and insurance sinking fund from your
 // Finance (Ledger) Google Sheet, (new in 8) receipt scanning with Google Drive's text recognition, and (new in 9) a
 // read-only Vault link: road tax, insurance and other documents linked to each car in your Vault Data Sheet, and
-// (new in 10) Vault push: documents you add in Garage are copied into the Vault Data Sheet after each sync.
+// (new in 10) Vault push: documents you add in Garage are copied into the Vault Data Sheet after each sync, and
+// (new in 11) Google sign-in with a Members tab: only people on the list can use this garage.
 //
 // Setup after pasting this file:
 // 1) Put your own long secret word in TOKEN below (the same one you type in Garage > Settings).
@@ -12,11 +13,14 @@
 //    FINANCE_SHEET_ID = the ID of your Finance Sheet (the long part of its address between /d/ and /edit).
 // 2b) For the Vault link and Vault push: add VAULT_SHEET_ID = the ID of your Vault Data Sheet the same way.
 //     Turn on Drive receipts in Garage so the document's photo or PDF is linked in Vault too.
+// 2c) For Google sign-in: add GOOGLE_CLIENT_ID = your OAuth Client ID (ends in .apps.googleusercontent.com).
+//     The first person to sign in becomes the Owner (that phone must still have the secret word), then the
+//     secret word stops working and only people on the Members tab can sign in. The Owner adds others in Garage.
 // 3) For receipt scanning: in the editor's left bar, Services (+) > Drive API > Add.
 // 4) Choose "authorize" in the toolbar and click Run once (it asks to allow the new access).
 // 5) Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
 const TOKEN = 'CHANGE_ME';
-const VERSION = 10;
+const VERSION = 11;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function authorize() {
@@ -35,18 +39,98 @@ function doPost(e) {
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out({ error: 'Bad request' }); }
   const cache = CacheService.getScriptCache();
   const fails = +(cache.get('fails') || 0);
-  if (fails >= 20) return out({ error: 'Too many wrong secret words. Locked for 10 minutes.' });
-  if (TOKEN === 'CHANGE_ME') return out({ error: 'Set your secret word in the first lines of Code.gs' });
-  if (typeof b.token !== 'string' || b.token !== TOKEN) {
+  if (fails >= 20) return out({ error: 'Too many failed sign-ins. Locked for 10 minutes.' });
+  const P = PropertiesService.getScriptProperties(), cid = P.getProperty('GOOGLE_CLIENT_ID') || '';
+  let who;
+  try { who = auth_(b, P, cid); }
+  catch (x) {
     cache.put('fails', String(fails + 1), 600);
-    logErr('auth', 'Wrong secret word');
-    return out({ error: 'Wrong token' });
+    logErr('auth', String((x && x.message) || x));
+    return out({ error: String((x && x.message) || x), cid: cid, auth: P.getProperty('AUTH') || '' });
   }
-  try { return out(route(b)); }
+  try {
+    const r = route(b, who);
+    if (r && typeof r === 'object' && !Array.isArray(r)) { r.me = who; r.cid = cid; }
+    return out(r);
+  }
   catch (x) { logErr(b.action || 'sync', (x && x.stack) || x); return out({ error: String((x && x.message) || x) }); }
 }
 
-function route(b) {
+// Who is calling. Google ID token -> must be on the Members tab. Secret word -> only until Google sign-in is on.
+function auth_(b, P, cid) {
+  const google = P.getProperty('AUTH') === 'google';
+  if (typeof b.idToken === 'string' && b.idToken) {
+    if (!cid) throw new Error('Google sign-in is not set up: add GOOGLE_CLIENT_ID in Script Properties');
+    const g = verifyGoogle_(b.idToken, cid), M = membersSheet_(), rows = membersRead_(M);
+    if (!rows.length) {
+      // First sign-in becomes Owner, but only from a phone that already has the secret word.
+      if (TOKEN === 'CHANGE_ME' || b.token !== TOKEN) throw new Error('First sign-in must be from a phone that has the secret word');
+      M.appendRow([g.email, g.name, 'owner', new Date()]);
+      P.setProperty('AUTH', 'google');
+      return { email: g.email, name: g.name, role: 'owner', auth: 'google' };
+    }
+    const m = rows.find(r => r.email === g.email);
+    if (!m) throw new Error('Not a member: ' + g.email + '. Ask the owner to add you.');
+    if (!google) P.setProperty('AUTH', 'google');
+    return { email: m.email, name: m.name || g.name, role: m.role, auth: 'google' };
+  }
+  if (google) throw new Error('Sign in with Google');
+  if (TOKEN === 'CHANGE_ME') throw new Error('Set your secret word in the first lines of Code.gs');
+  if (typeof b.token !== 'string' || b.token !== TOKEN) throw new Error('Wrong token');
+  return { role: 'owner', auth: 'token' };
+}
+
+// Checks a Google ID token with Google and caches the answer until it expires.
+function verifyGoogle_(t, cid) {
+  const cache = CacheService.getScriptCache();
+  const key = 'g' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t));
+  const hit = cache.get(key);
+  if (hit) return JSON.parse(hit);
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(t), { muteHttpExceptions: true });
+  let p = {};
+  try { p = JSON.parse(r.getContentText()); } catch (x) {}
+  const left = (+p.exp || 0) - Date.now() / 1000;
+  if (r.getResponseCode() !== 200 || p.aud !== cid || !/^(https:\/\/)?accounts\.google\.com$/.test(p.iss || '') ||
+    String(p.email_verified) !== 'true' || !p.email || left <= 0) throw new Error('Google sign-in expired or invalid. Sign in again.');
+  const g = { email: String(p.email).toLowerCase(), name: String(p.name || '').slice(0, 60) };
+  cache.put(key, JSON.stringify(g), Math.max(1, Math.min(21600, Math.floor(left))));
+  return g;
+}
+
+// ---------- Members tab: Email, Name, Role (owner / member), Added ----------
+function membersSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Members');
+  if (!sh) { sh = ss.insertSheet('Members'); sh.appendRow(['Email', 'Name', 'Role', 'Added']); }
+  return sh;
+}
+function membersRead_(sh) {
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues()
+    .map((r, i) => ({ email: String(r[0]).trim().toLowerCase(), name: String(r[1]).trim(), role: String(r[2]).trim().toLowerCase() === 'owner' ? 'owner' : 'member', row: i + 2 }))
+    .filter(r => r.email);
+}
+// List members. The Owner can also add (b.add = email) or remove (b.del = email).
+function members_(b, who) {
+  const sh = membersSheet_();
+  let rows = membersRead_(sh);
+  if (b.add || b.del) {
+    if (who.role !== 'owner' || who.auth !== 'google') return { error: 'Only the owner can change members' };
+    if (b.add) {
+      const em = String(b.add).trim().toLowerCase();
+      if (!/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(em)) return { error: 'That email does not look right' };
+      if (!rows.some(r => r.email === em)) sh.appendRow([em, String(b.name || '').slice(0, 60), 'member', new Date()]);
+    } else {
+      const em = String(b.del).trim().toLowerCase(), m = rows.find(r => r.email === em);
+      if (m && m.email === who.email) return { error: 'You cannot remove yourself' };
+      if (m) sh.deleteRow(m.row);
+    }
+    rows = membersRead_(sh);
+  }
+  return { members: rows.map(r => ({ email: r.email, name: r.name, role: r.role })) };
+}
+
+function route(b, who) {
   switch (b.action) {
     case 'geo': return geo(b);
     case 'up': return upload(b);
@@ -58,6 +142,7 @@ function route(b) {
     case 'finance': return garageFinance_();
     case 'vault': return garageVault_();
     case 'ocr': return ocr(b);
+    case 'members': return withLock(() => members_(b, who || {}));
     case 'snap': return withLock(() => ({ name: saveBackup(Object.values(readData(dataSheet())), 'before-restore') }));
     case undefined: case null: case '': case 'sync': return withLock(() => syncAll(b));
     default: return { error: 'Unknown action: ' + String(b.action).slice(0, 40) };
