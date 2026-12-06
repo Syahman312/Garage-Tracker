@@ -1,4 +1,4 @@
-// Garage – Google Apps Script backend, version 11.
+// Garage – Google Apps Script backend, version 12.
 // Sheets sync, Calendar reminders, Maps location, Drive receipts, daily Drive backups, an error log,
 // and (new in 7) a read-only Finance link: the car loan balance and insurance sinking fund from your
 // Finance (Ledger) Google Sheet, (new in 8) receipt scanning with Google Drive's text recognition, and (new in 9) a
@@ -13,14 +13,16 @@
 //    FINANCE_SHEET_ID = the ID of your Finance Sheet (the long part of its address between /d/ and /edit).
 // 2b) For the Vault link and Vault push: add VAULT_SHEET_ID = the ID of your Vault Data Sheet the same way.
 //     Turn on Drive receipts in Garage so the document's photo or PDF is linked in Vault too.
-// 2c) For Google sign-in: add GOOGLE_CLIENT_ID = your OAuth Client ID (ends in .apps.googleusercontent.com).
+// 2c) Google sign-in uses GOOGLE_CLIENT_ID below (or a Script Property with the same name).
 //     The first person to sign in becomes the Owner (that phone must still have the secret word), then the
 //     secret word stops working and only people on the Members tab can sign in. The Owner adds others in Garage.
 // 3) For receipt scanning: in the editor's left bar, Services (+) > Drive API > Add.
 // 4) Choose "authorize" in the toolbar and click Run once (it asks to allow the new access).
 // 5) Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
 const TOKEN = 'CHANGE_ME';
-const VERSION = 11;
+const VERSION = 12;
+// Google sign-in Client ID (not secret). A GOOGLE_CLIENT_ID Script Property overrides it.
+const GOOGLE_CLIENT_ID = '224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
 function authorize() {
@@ -40,7 +42,7 @@ function doPost(e) {
   const cache = CacheService.getScriptCache();
   const fails = +(cache.get('fails') || 0);
   if (fails >= 20) return out({ error: 'Too many failed sign-ins. Locked for 10 minutes.' });
-  const P = PropertiesService.getScriptProperties(), cid = P.getProperty('GOOGLE_CLIENT_ID') || '';
+  const P = PropertiesService.getScriptProperties(), cid = P.getProperty('GOOGLE_CLIENT_ID') || GOOGLE_CLIENT_ID;
   let who;
   try { who = auth_(b, P, cid); }
   catch (x) {
