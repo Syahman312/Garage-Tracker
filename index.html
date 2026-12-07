@@ -1269,7 +1269,8 @@ function histSheet(){const c=cur();if(!c)return;sheet(`<h2>Service history PDF</
 <button class="mt" style="width:100%" onclick="histMake($('#hr1').checked,$('#hr2').checked,$('#hr3').checked)">Create PDF</button>`)}
 async function histMake(withR,withF,withU){const c=cur();if(!c)return;toast('Preparing the report…');const L=mine('log').sort((a,b)=>(a.date||'').localeCompare(b.date||'')),F=mine('fuel'),T=L.reduce((s,i)=>s+(+i.cost||0),0),ph=c.ph?await getP(c).catch(()=>''):'',
 ef=effs(F),av=ef.length?ef.reduce((s,e)=>s+e.km,0)/ef.reduce((s,e)=>s+e.l,0):0,od=[...L,...F].filter(i=>i.odo).map(i=>+i.odo),R=withU?[...rem()].sort((a,b)=>st(b)-st(a)||(a.date||'9').localeCompare(b.date||'9')):[],rc=[];
-if(withR)for(const l of L){if(!l.ph)continue;const p=await getP(l).catch(()=>'');if(p)rc.push({l,p,pdf:l.pt==='pdf'})}
+// Receipts not on this phone come from Drive; fetch 4 at a time instead of one by one.
+if(withR){const W=L.filter(l=>l.ph),got=[],q=W.map((l,i)=>i);let n=0;await Promise.all([0,1,2,3].map(async()=>{while(q.length){const i=q.shift();got[i]=await getP(W[i]).catch(()=>'');n++;if(W.length>4)toast('Loading receipts '+n+' of '+W.length+'…')}}));W.forEach((l,i)=>{if(got[i])rc.push({l,p:got[i],pdf:l.pt==='pdf'})})}
 const meta=[c.model,c.year,c.engine,c.colour].filter(Boolean).map(E).join(' · '),span=L.length>1?Math.round((new Date(L[L.length-1].date)-new Date(L[0].date))/864e5/30.44):0;
 $('#prt').innerHTML=`<div class="phd"><div>${ph&&!/^data:application/.test(ph)?`<img class="pcar" src="${ph}" alt="">`:''}</div><div><h1>Service history</h1><div class="pn">${E(c.name)}${c.plate?' · '+E(c.plate):''}</div><div>${meta}</div><div>Odometer ${km(odoNow())} · report made ${fd(today())}</div></div></div>
 <section class="psum"><div><b>${L.length}</b><span>services</span></div><div><b>${rm(T)}</b><span>spent on services</span></div><div><b>${L.length?fd(L[0].date):'—'}</b><span>first service</span></div><div><b>${L.length?fd(L[L.length-1].date):'—'}</b><span>latest service</span></div>${od.length>1?`<div><b>${km(Math.max(...od)-Math.min(...od))}</b><span>tracked</span></div>`:''}${span?`<div><b>${span} months</b><span>of records</span></div>`:''}</section>
@@ -1291,7 +1292,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.06f',CODE_V=12,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.07a',CODE_V=12,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
