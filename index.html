@@ -1292,27 +1292,27 @@ $('#gd').close();if(n){commit();go('todo');toast('Added '+n+' reminder'+(n>1?'s'
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.07a',CODE_V=12,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.08a',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
 async function api(o,ms){if(o&&'ms' in o){ms=o.ms;o={...o};delete o.ms}const c=D.cfg;if(!okUrl(c.url))throw new Error('the web app link must start with https://script.google.com/macros/s/ and end with /exec');
 if(needG())await gFresh();
 const ac=new AbortController(),t=ms===undefined?30000:ms||120000,tm=setTimeout(()=>ac.abort(),t);let r;
-try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token||undefined,idToken:gOK(c)?c.idt.t:undefined,...o}),signal:ac.signal,referrerPolicy:'no-referrer'})}
+try{r=await fetch(c.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({token:c.token||undefined,session:c.ses||undefined,idToken:!c.ses&&gTok(c)?c.idt.t:undefined,...o}),signal:ac.signal,referrerPolicy:'no-referrer'})}
 catch(e){throw new Error(e.name==='AbortError'?'no reply from Google after '+Math.round(t/1000)+' seconds':navigator.onLine===false?'you are offline':'could not reach Google ('+e.message+')')}finally{clearTimeout(tm)}
 const tx=await r.text();let j;try{j=JSON.parse(tx)}catch(e){throw new Error(/<html/i.test(tx)?'Google sent a web page instead of data. Check the web app link and that access is set to Anyone':'unreadable reply from Google')}
-if(j&&typeof j==='object'){if('cid' in j)c.cid=j.cid||GCID;if((j.me||j).auth==='google'){c.gOn=1;c.token=''}else if(j.me)c.gOn=0;if(j.me)c.who=j.me;if(/sign in again|^sign in with|not a member/i.test(j.error||''))c.idt=null;save()}
+if(j&&typeof j==='object'){if('cid' in j)c.cid=j.cid||GCID;if((j.me||j).auth==='google'){c.gOn=1;c.token=''}else if(j.me)c.gOn=0;if(j.me){if(j.me.session){c.ses=j.me.session;c.idt=null;delete j.me.session}c.who=j.me}if(/sign in again|^sign in with|not a member/i.test(j.error||''))c.idt=c.ses=null;save()}
 if(j&&j.error){const e=new Error(j.error);e.g=needG();throw e}return j}
 // Google sign-in (Google Identity Services). Loaded only after the web app says it has a Client ID.
-let GIS,GW=[];const gOK=c=>!!(c.idt&&c.idt.cid===c.cid&&c.idt.exp>Date.now()+6e4),needG=()=>{const c=D.cfg;return !!(c.url&&c.cid&&c.gOn&&!gOK(c))};
+let GIS,GW=[];const gTok=c=>!!(c.idt&&c.idt.cid===c.cid&&c.idt.exp>Date.now()+6e4),gOK=c=>!!c.ses||gTok(c),needG=()=>{const c=D.cfg;return !!(c.url&&c.cid&&c.gOn&&!gOK(c))};
 function gis(cid){return(GIS=GIS||new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{GIS=0;s.remove();no(new Error('could not load Google sign-in'))};document.head.appendChild(s)})).then(()=>{if(gis.c!==cid){google.accounts.id.initialize({client_id:cid,callback:gCb,auto_select:true,use_fedcm_for_prompt:true});gis.c=cid}})}
 function gCb(r){let p={};try{p=JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}D.cfg.idt={t:r.credential,exp:(+p.exp||0)*1000,cid:gis.c};save();pill();const w=GW.splice(0);w.forEach(f=>f());if(!w.length&&!busy)sync(1).then(()=>{if($('#st').open)openSettings();render()})}
 // Quiet re-sign-in when the 1-hour Google token runs out. Tried at most every 10 minutes, only while the app is on screen.
 function gFresh(){const c=D.cfg,no=()=>Object.assign(new Error('sign in with Google again (Settings › Connection)'),{g:1});if(document.hidden||Date.now()-(gFresh.t||0)<6e5)return Promise.reject(no());gFresh.t=Date.now();
 return gis(c.cid).then(()=>new Promise((ok,bad)=>{const f=()=>{clearTimeout(t);ok()},t=setTimeout(()=>{GW=GW.filter(x=>x!==f);bad(no())},9000);GW.push(f);google.accounts.id.prompt()}),()=>{throw no()})}
 function gBtn(){const el=$('#gbtn');if(el)gis(D.cfg.cid).then(()=>google.accounts.id.renderButton(el,{theme:'filled_black',size:'large',shape:'pill',text:'signin_with'}),e=>el.textContent=e.message)}
-function gOut(){const c=D.cfg;c.idt=null;c.who=null;save();try{google.accounts.id.disableAutoSelect()}catch(e){}pill();render();openSettings()}
+function gOut(){const c=D.cfg;if(c.ses)api({action:'signout'}).catch(()=>{});c.ses=null;c.idt=null;c.who=null;save();try{google.accounts.id.disableAutoSelect()}catch(e){}pill();render();openSettings()}
 function acct(){const c=D.cfg;if(!c.url)return '';c.cid=c.cid||GCID;const w=gOK(c)&&c.who&&c.who.email;
 return w?`<p class="m">✅ Signed in as <b>${E(w)}</b> · ${c.who.role==='owner'?'Owner':'Member'}</p><div class="btns"><button class="btn sm" onclick="memSheet()">👥 Members</button><button class="btn sm" onclick="gOut()">Sign out</button></div>`
 :`<p class="m">${c.gOn?'This garage is members only. Sign in with the Google account the owner added.':'Google sign-in is ready. The first account to sign in here becomes the Owner, then the secret word stops working and only members can sign in.'}</p><div id="gbtn" style="min-height:44px"></div>`}
@@ -1433,7 +1433,7 @@ let TOKT;function tokEye(on){const i=$('#s_tok'),b=$('#s_eye');if(!i)return;on=o
 function tokLen(){const v=($('#s_tok')||{}).value||'',m=$('#s_tokm');if(!m)return;m.style.color=v&&v.length<16?'var(--amb)':'';m.textContent=!v?'Not set':v.length+' characters'+(v.length<16?' · too short, use at least 16':' · strong length')}
 function tokCopy(){const v=($('#s_tok')||{}).value||'';if(!v)return toast('No secret word yet');(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Secret word copied'),()=>{tokEye(true);$('#s_tok').select();toast('Select and copy it')})}
 async function saveConn(){const u=$('#s_url').value.trim(),t=$('#s_tok')?$('#s_tok').value.trim():D.cfg.token;if(u&&!okUrl(u))return toast('That link should start with https://script.google.com/macros/s/ and end with /exec');
-if(u!==D.cfg.url)Object.assign(D.cfg,{cid:'',gOn:0,idt:null,who:null});D.cfg.url=u;D.cfg.token=t;save();pill();if(!u)return openSettings();toast('Connecting…');await sync(1);openSettings();diag()}
+if(u!==D.cfg.url)Object.assign(D.cfg,{cid:'',gOn:0,idt:null,ses:null,who:null});D.cfg.url=u;D.cfg.token=t;save();pill();if(!u)return openSettings();toast('Connecting…');await sync(1);openSettings();diag()}
 function setSV(v){D.cfg.sv=v;save();buzz(5);render()}
 // 3D car for the hero card. Shapes are built in code from each car's side profile (x front→back, y up), no model file.
 // Shapes follow photos of each car: lower body up to the window line, a narrower cabin on top, side glass set into it.

@@ -1,4 +1,4 @@
-// Garage – Google Apps Script backend, version 12.
+// Garage – Google Apps Script backend, version 13.
 // Sheets sync, Calendar reminders, Maps location, Drive receipts, daily Drive backups, an error log,
 // and (new in 7) a read-only Finance link: the car loan balance and insurance sinking fund from your
 // Finance (Ledger) Google Sheet, (new in 8) receipt scanning with Google Drive's text recognition, and (new in 9) a
@@ -20,7 +20,8 @@
 // 4) Choose "authorize" in the toolbar and click Run once (it asks to allow the new access).
 // 5) Deploy > Manage deployments > pencil icon > Version: New version > Deploy.
 const TOKEN = 'CHANGE_ME';
-const VERSION = 12;
+const VERSION = 13;
+const SESSION_DAYS = 180; // how long a phone stays signed in; renewed while the app is used
 // Google sign-in Client ID (not secret). A GOOGLE_CLIENT_ID Script Property overrides it.
 const GOOGLE_CLIENT_ID = '224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -52,6 +53,7 @@ function doPost(e) {
   }
   try {
     const r = route(b, who);
+    delete who.key;
     if (r && typeof r === 'object' && !Array.isArray(r)) { r.me = who; r.cid = cid; }
     return out(r);
   }
@@ -61,25 +63,43 @@ function doPost(e) {
 // Who is calling. Google ID token -> must be on the Members tab. Secret word -> only until Google sign-in is on.
 function auth_(b, P, cid) {
   const google = P.getProperty('AUTH') === 'google';
+  if (typeof b.session === 'string' && b.session) {
+    const key = sesKey_(b.session), s = JSON.parse(P.getProperty(key) || 'null');
+    if (!s || s.x < Date.now()) { if (s) P.deleteProperty(key); throw new Error('Session ended. Sign in again.'); }
+    const m = membersRead_(membersSheet_()).find(r => r.email === s.e);
+    if (!m) { P.deleteProperty(key); throw new Error('Not a member: ' + s.e + '. Ask the owner to add you.'); }
+    if (s.x - Date.now() < SESSION_DAYS * 864e5 / 2) P.setProperty(key, JSON.stringify({ e: s.e, x: Date.now() + SESSION_DAYS * 864e5 }));
+    return { email: m.email, name: m.name, role: m.role, auth: 'google', key: key };
+  }
   if (typeof b.idToken === 'string' && b.idToken) {
-    if (!cid) throw new Error('Google sign-in is not set up: add GOOGLE_CLIENT_ID in Script Properties');
-    const g = verifyGoogle_(b.idToken, cid), M = membersSheet_(), rows = membersRead_(M);
-    if (!rows.length) {
-      // First sign-in becomes Owner, but only from a phone that already has the secret word.
-      if (TOKEN === 'CHANGE_ME' || b.token !== TOKEN) throw new Error('First sign-in must be from a phone that has the secret word');
-      M.appendRow([g.email, g.name, 'owner', new Date()]);
-      P.setProperty('AUTH', 'google');
-      return { email: g.email, name: g.name, role: 'owner', auth: 'google' };
-    }
-    const m = rows.find(r => r.email === g.email);
-    if (!m) throw new Error('Not a member: ' + g.email + '. Ask the owner to add you.');
-    if (!google) P.setProperty('AUTH', 'google');
-    return { email: m.email, name: m.name || g.name, role: m.role, auth: 'google' };
+    const who = authGoogle_(b, P, cid, google), ses = Utilities.getUuid() + Utilities.getUuid();
+    // shortcut: expired sessions of phones that never come back stay in Script Properties; clear them by hand if it ever fills up.
+    P.setProperty(sesKey_(ses), JSON.stringify({ e: who.email, x: Date.now() + SESSION_DAYS * 864e5 }));
+    who.session = ses;
+    return who;
   }
   if (google) throw new Error('Sign in with Google');
   if (TOKEN === 'CHANGE_ME') throw new Error('Set your secret word in the first lines of Code.gs');
   if (typeof b.token !== 'string' || b.token !== TOKEN) throw new Error('Wrong token');
   return { role: 'owner', auth: 'token' };
+}
+function sesKey_(t) { return 'S_' + Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, t)); }
+
+// Google ID token -> must be on the Members tab (the first one becomes Owner).
+function authGoogle_(b, P, cid, google) {
+  if (!cid) throw new Error('Google sign-in is not set up: add GOOGLE_CLIENT_ID in Script Properties');
+  const g = verifyGoogle_(b.idToken, cid), M = membersSheet_(), rows = membersRead_(M);
+  if (!rows.length) {
+    // First sign-in becomes Owner, but only from a phone that already has the secret word.
+    if (TOKEN === 'CHANGE_ME' || b.token !== TOKEN) throw new Error('First sign-in must be from a phone that has the secret word');
+    M.appendRow([g.email, g.name, 'owner', new Date()]);
+    P.setProperty('AUTH', 'google');
+    return { email: g.email, name: g.name, role: 'owner', auth: 'google' };
+  }
+  const m = rows.find(r => r.email === g.email);
+  if (!m) throw new Error('Not a member: ' + g.email + '. Ask the owner to add you.');
+  if (!google) P.setProperty('AUTH', 'google');
+  return { email: m.email, name: m.name || g.name, role: m.role, auth: 'google' };
 }
 
 // Checks a Google ID token with Google and caches the answer until it expires.
@@ -145,6 +165,7 @@ function route(b, who) {
     case 'vault': return garageVault_();
     case 'ocr': return ocr(b);
     case 'members': return withLock(() => members_(b, who || {}));
+    case 'signout': if (who && who.key) PropertiesService.getScriptProperties().deleteProperty(who.key); return { ok: 1 };
     case 'snap': return withLock(() => ({ name: saveBackup(Object.values(readData(dataSheet())), 'before-restore') }));
     case undefined: case null: case '': case 'sync': return withLock(() => syncAll(b));
     default: return { error: 'Unknown action: ' + String(b.action).slice(0, 40) };
