@@ -72,6 +72,7 @@ nav button{flex:1;background:none;color:var(--mu);border-radius:0;display:flex;f
 nav button svg{width:22px;height:22px}nav button.on{color:var(--tx)}nav button.on svg{color:var(--cy)}
 dialog{border:1px solid var(--bd);border-radius:16px;background:#0b0b0c;color:var(--tx);width:min(440px,92vw);max-height:92vh;padding:18px}
 dialog::backdrop{background:#000c}
+#crb i{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%}
 dialog h2{margin:0 0 12px;font-size:18px}
 .row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1}
 .mt{margin-top:10px}
@@ -313,7 +314,7 @@ html[data-th=mono]{--ac:#ededee;--cy:#ededee;--bg:#000;--card:#111113;--bd:#2323
 <label for="ctr">Spec / variant</label><div class="chips spc" id="ctrc"></div><input id="ctr" maxlength="40" list="trl" placeholder="Or type your own, e.g. AV, RS, H" oninput="specUI()" style="margin-top:6px"><datalist id="trl"></datalist>
 <div class="row"><div><label for="cbo">Body</label><select id="cbo"><option value="">—</option></select></div><div><label for="cge">Gearbox</label><select id="cge"><option value="">—</option></select></div><div><label for="ccd">New / used</label><select id="ccd"><option value="">—</option></select></div></div>
 <label for="cl">Car logo or picture</label><input id="cl" type="file" accept="image/*"><button type="button" class="g" id="lx" onclick="rmLg=1;this.hidden=true" style="margin-bottom:12px">Remove logo</button>
-<label for="cph">Car photo (shown at the top of Reports)</label><input id="cph" type="file" accept="image/*"><button type="button" class="g" id="cphf" style="margin:-4px 0 12px" onclick="const n=$('#cmo').value.trim()||$('#cn').value.trim();if(!editC)return toast('Save the car first');$('#cd').close();photoPick(editC,n)">🔎 Find a photo online</button><button type="button" class="g" id="cphx" onclick="rmCph=1;this.hidden=true" style="margin-bottom:12px">Remove photo</button>
+<label for="cph">Car photo (shown at the top of Reports)</label><input id="cph" type="file" accept="image/*" onchange="crop(this,0)"><button type="button" class="g" id="cphf" style="margin:-4px 0 12px" onclick="const n=$('#cmo').value.trim()||$('#cn').value.trim();if(!editC)return toast('Save the car first');$('#cd').close();photoPick(editC,n)">🔎 Find a photo online</button><button type="button" class="g" id="cphx" onclick="rmCph=1;this.hidden=true" style="margin-bottom:12px">Remove photo</button>
 <label for="co">Current odometer (km)</label><input id="co" type="number" inputmode="numeric" min="0"><button type="button" class="lnk" style="margin:-6px 0 12px" onclick="editC&&meterSheet(editC)">Meter changed or reset? ›</button>
 <div class="row"><div><label for="cp">Plate number</label><input id="cp"></div><div><label for="cy">Year</label><input id="cy" type="number" inputmode="numeric"></div></div>
 <label for="cvin">Chassis number (VIN)</label><input id="cvin" autocapitalize="characters" autocomplete="off" spellcheck="false">
@@ -358,6 +359,7 @@ html[data-th=mono]{--ac:#ededee;--cy:#ededee;--bg:#000;--card:#111113;--bd:#2323
 <label for="uc">Total cost (RM)</label><input id="uc" type="number" inputmode="decimal" step="0.01" min="0" required>
 <label class="m" style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input id="uff" type="checkbox" style="width:auto;margin:0" checked> Filled to a full tank (keeps km/L accurate)</label>
 <div id="upw"></div><div class="row"><button type="button" class="g" onclick="$('#fu').close()">Cancel</button><button type="button" class="d" id="ux" onclick="delU()">Delete</button><button>Save</button></div></form></dialog>
+<dialog id="crd" aria-label="Crop photo"><h2>Crop photo</h2><p class="m">Drag the corners, or drag inside to move.</p><div id="crw" style="position:relative;display:block;width:fit-content;margin:8px auto;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none"><canvas id="crc" style="display:block"></canvas><div id="crb" style="position:absolute;border:2px solid #fff;box-shadow:0 0 0 9999px #000a;pointer-events:none"><i style="left:-7px;top:-7px"></i><i style="right:-7px;top:-7px"></i><i style="left:-7px;bottom:-7px"></i><i style="right:-7px;bottom:-7px"></i></div></div><div class="row mt"><button type="button" class="g" onclick="CR.rot=(CR.rot+90)%360;CR.b=[0,0,1,1];crDraw()">↻ Rotate</button><button type="button" class="g" onclick="CR.b=[0,0,1,1];crDraw()">Reset</button></div><div class="row mt"><button type="button" class="g" onclick="$('#crd').close()">Cancel</button><button type="button" class="mt" style="margin:0" onclick="crUse()">Use</button></div></dialog>
 <dialog id="gd"><div id="gdc"></div><button class="g mt" style="width:100%" onclick="$('#gd').close()">Close</button></dialog>
 <dialog id="pd"><img id="pi" alt="Receipt"><iframe id="pf" title="PDF" hidden style="width:100%;height:68vh;border:0;border-radius:8px;background:#fff"></iframe><div id="pb" class="row mt"></div><button class="g mt" onclick="$('#pd').close()">Close</button></dialog>
 <script>
@@ -436,7 +438,27 @@ blob=(u,t)=>{const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=
 function prev(inp,t){const v=$(t||'#pv'),fs=[...inp.files],isP=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);v.innerHTML='';
 if(fs.some(f=>isP(f)&&f.size>8e6)){alert('A PDF is over 8 MB. Please choose smaller files.');inp.value='';return}
 if(fs.length>1){const h=document.createElement('div');h.textContent=fs.length+' files';v.appendChild(h)}
-fs.forEach(f=>{if(isP(f)){const d=document.createElement('div');d.textContent='PDF: '+f.name+' ('+Math.round(f.size/1024)+' KB)';v.appendChild(d)}else{const i=new Image;i.onload=()=>URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(f);i.alt=f.name;i.style.cssText='max-height:'+(fs.length>1?90:120)+'px;max-width:100%;border-radius:8px;margin:4px 6px 0 0';v.appendChild(i)}})}
+if(fs.some(f=>!isP(f))){const h=document.createElement('div');h.className='m';h.textContent='Tap a photo to crop it';v.appendChild(h)}
+fs.forEach((f,k)=>{if(isP(f)){const d=document.createElement('div');d.textContent='PDF: '+f.name+' ('+Math.round(f.size/1024)+' KB)';v.appendChild(d)}else{const i=new Image;i.onload=()=>URL.revokeObjectURL(i.src);i.src=URL.createObjectURL(f);i.alt=f.name;i.style.cssText='max-height:'+(fs.length>1?90:120)+'px;max-width:100%;border-radius:8px;margin:4px 6px 0 0';i.style.cursor='pointer';i.onclick=()=>crop(inp,k,()=>prev(inp,t));v.appendChild(i)}})}
+// Crop: swaps one picked photo in a file input for the cropped copy, so every save path stays the same.
+let CR=null;
+function crop(inp,ix,after){const f=inp.files[ix];if(!f||!/^image\//.test(f.type))return;const i=new Image,u=URL.createObjectURL(f);
+i.onload=()=>{URL.revokeObjectURL(u);CR={inp,ix,after,img:i,rot:0,b:[0,0,1,1],name:f.name};$('#crd').showModal();crDraw()};i.onerror=()=>{URL.revokeObjectURL(u);toast('Could not open this photo')};i.src=u}
+// Draw the photo turned by `rot` into canvas c, scaled by s; returns its size.
+function crPaint(c,s,sx=0,sy=0){const{img,rot}=CR,sw=rot%180?img.height:img.width,sh=rot%180?img.width:img.height,x=c.getContext('2d');x.save();x.scale(s,s);x.translate(-sx,-sy);x.translate(sw/2,sh/2);x.rotate(rot*Math.PI/180);x.drawImage(img,-img.width/2,-img.height/2);x.restore();return[sw,sh]}
+function crDraw(){const c=$('#crc'),{img,rot,b}=CR,sw=rot%180?img.height:img.width,sh=rot%180?img.width:img.height,s=Math.min((Math.min(innerWidth,440)-48)/sw,innerHeight*.55/sh,1);
+c.width=Math.round(sw*s);c.height=Math.round(sh*s);crPaint(c,s);const e=$('#crb').style;e.left=b[0]*100+'%';e.top=b[1]*100+'%';e.width=(b[2]-b[0])*100+'%';e.height=(b[3]-b[1])*100+'%'}
+function crPt(e){const r=$('#crc').getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),r]}
+$('#crw').onpointerdown=e=>{const[x,y,r]=crPt(e),b=CR.b,tx=28/r.width,ty=28/r.height;let m=null;
+for(const cx of[0,2])for(const cy of[1,3])if(!m&&Math.abs(x-b[cx])<tx&&Math.abs(y-b[cy])<ty)m=[cx,cy];
+if(!m)m=x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]?'mv':(CR.b=[x,y,x,y],[2,3]);CR.drag={m,x,y,b0:[...CR.b]};$('#crw').setPointerCapture(e.pointerId)};
+$('#crw').onpointermove=e=>{const d=CR&&CR.drag;if(!d)return;const[x,y]=crPt(e),b=CR.b;
+if(d.m==='mv'){const w=d.b0[2]-d.b0[0],h=d.b0[3]-d.b0[1],nx=Math.min(1-w,Math.max(0,d.b0[0]+x-d.x)),ny=Math.min(1-h,Math.max(0,d.b0[1]+y-d.y));CR.b=[nx,ny,nx+w,ny+h]}else{b[d.m[0]]=x;b[d.m[1]]=y}crDraw()};
+$('#crw').onpointerup=$('#crw').onpointercancel=()=>{if(!CR||!CR.drag)return;const b=CR.b,n=[Math.min(b[0],b[2]),Math.min(b[1],b[3]),Math.max(b[0],b[2]),Math.max(b[1],b[3])];
+CR.b=n[2]-n[0]<.05||n[3]-n[1]<.05?CR.drag.b0:n;CR.drag=null;crDraw()};
+function crUse(){const{img,rot,b,inp,ix,after,name}=CR,sw=rot%180?img.height:img.width,sh=rot%180?img.width:img.height,w=(b[2]-b[0])*sw,h=(b[3]-b[1])*sh,s=Math.min(1,2400/Math.max(w,h)),c=document.createElement('canvas');
+c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));crPaint(c,s,b[0]*sw,b[1]*sh);
+c.toBlob(bl=>{try{const dt=new DataTransfer();[...inp.files].forEach((x,k)=>dt.items.add(k===ix?new File([bl],name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):x));inp.files=dt.files;$('#crd').close();toast('Photo cropped');after&&after()}catch(x){$('#crd').close();toast('Cropping is not supported on this browser')}},'image/jpeg',.92)}
 // Extra files on one entry: the first file stays on the entry itself (ph/rid), the rest are 'att' items linked by `of`.
 const atts=pid=>pid?D.items.filter(i=>i.kind==='att'&&i.of===pid&&!i.deleted):[];
 async function attSave(it,fs,rp){for(const f of [...fs]){try{const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),d=pdf?await rd(f):await rcpt(f),pt=pdf?'pdf':'img';
@@ -1430,7 +1452,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Copied '+n+' reminder'+(n>1?'s
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.11g',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.11h',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
