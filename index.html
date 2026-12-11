@@ -202,6 +202,8 @@ label.f{display:block;margin:12px 0 0}label.f>span{display:block;font-size:12.5p
 .fln{fill:none;stroke:var(--cy);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1;animation:cdraw .9s ease-out}.fav{stroke:var(--mu);stroke-dasharray:3 4;stroke-width:1}
 .fhl{stroke:var(--mu);stroke-width:1}.fdt{fill:var(--bg);stroke:var(--cy);stroke-width:2}
 .fbar{height:4px;background:#1c1c1c;border-radius:99px;margin:10px 0 6px;overflow:hidden}.fbar i{display:block;height:100%;border-radius:99px}
+.bar i,.fbar i,.hnb i{transform-origin:0 50%;animation:hbin .7s cubic-bezier(.2,.8,.2,1) both}.sbar{animation:sbin .8s cubic-bezier(.2,.8,.2,1) both}@keyframes sbin{from{clip-path:inset(0 100% 0 0)}}
+.far{animation:hmin .9s ease-out both}.cdp{animation:hmin .3s ease-out both;animation-delay:var(--d,0s)}.fdt{transition:cx .14s ease-out,cy .14s ease-out}.fhl{transition:transform .14s ease-out}.bi rect{animation-delay:var(--d,0s)!important;animation-fill-mode:both!important}.bi.on rect{filter:brightness(1.15)}
 .lnk{background:none;color:var(--cy);padding:0;font-size:13px;font-weight:600}
 .fpr{display:flex;gap:6px;margin:10px 0 6px;overflow-x:auto;scrollbar-width:none}.fpr::-webkit-scrollbar{display:none}.fpr button{flex:1 0 104px;background:#111214;border:1px solid var(--bd);border-radius:12px;padding:8px 10px;text-align:left;color:var(--tx);font-weight:400}
 .fpr b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.fpr .dl{margin:0;font-size:11px}
@@ -501,18 +503,18 @@ vs=p.map(x=>x.v+(kind==='bar'?(x.v2||0):0)),lo0=kind==='bar'?0:Math.min(...vs,o.
 lo=kind==='bar'?0:lo0-pad,top=hi0+pad,y=v=>+(B-(v-lo)/(top-lo)*(B-T)).toFixed(1);let g=`<line class="cg" x1="0" x2="${W}" y1="${y(hi0)}" y2="${y(hi0)}"/><line class="cg" x1="0" x2="${W}" y1="${B}" y2="${B}"/><text x="0" y="${y(hi0)-4}">${E(fmt(hi0))}</text>`,mk='',xy=[];
 if(o.avg)g+=`<line class="fav" x1="0" x2="${W}" y1="${y(o.avg)}" y2="${y(o.avg)}"/><text x="${W}" y="${y(o.avg)-4}" text-anchor="end">avg ${E(fmt(o.avg))}</text>`;
 if(kind==='bar'){const w=W/n,bw=Math.min(w*.62,W>560?44:26),k=Math.ceil(n/(W>560?12:6));
-g+=p.map((x,i)=>{const X=(i*w+(w-bw)/2).toFixed(1),a=x.v||0,b=x.v2||0;return `<g class="bi${i===n-1?' on':''}" data-i="${i}">${a?`<rect class="b1" x="${X}" y="${y(a)}" width="${bw.toFixed(1)}" height="${(B-y(a)).toFixed(1)}" rx="3"/>`:''}${b?`<rect class="b2" x="${X}" y="${y(a+b)}" width="${bw.toFixed(1)}" height="${(y(a)-y(a+b)).toFixed(1)}" rx="3"/>`:''}</g>`}).join('')
+g+=p.map((x,i)=>{const X=(i*w+(w-bw)/2).toFixed(1),a=x.v||0,b=x.v2||0;return `<g class="bi${i===n-1?' on':''}" data-i="${i}" style="--d:${(i/n*.35).toFixed(2)}s">${a?`<rect class="b1" x="${X}" y="${y(a)}" width="${bw.toFixed(1)}" height="${(B-y(a)).toFixed(1)}" rx="3"/>`:''}${b?`<rect class="b2" x="${X}" y="${y(a+b)}" width="${bw.toFixed(1)}" height="${(y(a)-y(a+b)).toFixed(1)}" rx="3"/>`:''}</g>`}).join('')
 +p.map((x,i)=>(n-1-i)%k?'':`<text x="${(i*w+w/2).toFixed(1)}" y="${H}" text-anchor="middle">${E(x.l||'')}</text>`).join('')}
 else{const X=i=>+(6+i*(W-12)/(n-1)).toFixed(1);xy=p.map((x,i)=>[X(i),y(x.v)]);const L=xy.map(q=>q.join(',')).join(' '),[lx,ly]=xy[n-1];
 g+=`<defs><linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--cy);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--cy);stop-opacity:0"/></linearGradient></defs><polygon class="far" style="fill:url(#${id}-g)" points="${X(0)},${B} ${L} ${X(n-1)},${B}"/><polyline class="fln" pathLength="1" points="${L}"/>`
-+(n<=24?xy.map(q=>`<circle class="cdp" cx="${q[0]}" cy="${q[1]}" r="2"/>`).join(''):'')+`<text x="0" y="${B+11}">${E(p[0].l||'')}</text><text x="${W}" y="${B+11}" text-anchor="end">${E(p[n-1].l||'')}</text>`;
++(n<=24?xy.map((q,i)=>`<circle class="cdp" cx="${q[0]}" cy="${q[1]}" r="2" style="--d:${(.3+i/n*.6).toFixed(2)}s"/>`).join(''):'')+`<text x="0" y="${B+11}">${E(p[0].l||'')}</text><text x="${W}" y="${B+11}" text-anchor="end">${E(p[n-1].l||'')}</text>`;
 mk=`<line id="${id}-hl" class="fhl" y1="${T-4}" y2="${B}" x1="${lx}" x2="${lx}"/><circle id="${id}-dt" class="fdt" r="4.5" cx="${lx}" cy="${ly}"/>`}
 CHS[id]={p,kind,xy,W};
 return `<div class="fch"><div class="cro" id="${id}-ro" aria-live="polite">${p[n-1].t}</div><svg class="ich" data-c="${id}" viewBox="0 0 ${W} ${H+2}" width="100%" role="img" aria-label="Chart. Drag across it to read each value.">${g}${mk}</svg></div>`}
 function scrub(e){const s=e.target.closest&&e.target.closest('svg.ich');if(!s||s.classList.contains('ihm'))return;const id=s.dataset.c,C=CHS[id];if(!C||!C.p||!C.p.length)return;const r=s.getBoundingClientRect(),n=C.p.length,fx=(e.clientX-r.left)/r.width*C.W,
 i=Math.max(0,Math.min(n-1,C.kind==='bar'?Math.floor(fx/(C.W/n)):Math.round((fx-6)/((C.W-12)/(n-1||1)))));if(scrub.k===id+':'+i)return;scrub.k=id+':'+i;
 const ro=document.getElementById(id+'-ro');if(ro)ro.innerHTML=C.p[i].t;
-if(C.kind==='bar')s.querySelectorAll('.bi').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));else{const[x,y]=C.xy[i],hl=document.getElementById(id+'-hl'),dt=document.getElementById(id+'-dt');if(hl){hl.setAttribute('x1',x);hl.setAttribute('x2',x)}if(dt){dt.setAttribute('cx',x);dt.setAttribute('cy',y)}}buzz(3)}
+if(C.kind==='bar')s.querySelectorAll('.bi').forEach(g=>g.classList.toggle('on',+g.dataset.i===i));else{const[x,y]=C.xy[i],hl=document.getElementById(id+'-hl'),dt=document.getElementById(id+'-dt');if(hl)hl.style.transform=`translateX(${x-C.xy[C.xy.length-1][0]}px)`;if(dt){dt.setAttribute('cx',x);dt.setAttribute('cy',y);dt.style.cx=x+'px';dt.style.cy=y+'px'}}buzz(3)}
 document.addEventListener('pointerdown',e=>{scrub.k='';scrub(e)});document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons||e.pressure)scrub(e)});
 function fuelTank(F,AV){const c=cur(),T=+(c&&c.tank)||0,lf=F.filter(i=>i.odo).sort((a,b)=>b.odo-a.odo)[0];
 if(!T)return c?`<div class="c fz cl" onclick="openC('${E(c.id)}')"><div class="r"><b>Fuel left</b><span class="m">Add tank size ›</span></div><div class="m">Enter your tank size in the car details to see an estimate.</div></div>`:'';
@@ -1398,7 +1400,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Copied '+n+' reminder'+(n>1?'s
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.11c',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.11d',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
