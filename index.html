@@ -18,7 +18,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.data.gov.my https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://accounts.google.com/gsi/; frame-src blob: data: https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net/npm/ https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https://upload.wikimedia.org; connect-src 'self' https://cdn.jsdelivr.net/npm/ https://script.google.com https://script.googleusercontent.com https://api.data.gov.my https://en.wikipedia.org https://commons.wikimedia.org https://upload.wikimedia.org https://accounts.google.com/gsi/; frame-src blob: data: https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self' blob:">
 <script>if(location.protocol==='http:'&&!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))location.replace('https:'+location.href.slice(5))</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
@@ -1268,15 +1268,31 @@ Object.assign(i,{cost:a,date:d,by:typ==='out'?(i.by||WHO()):by,notes:$('#wno').v
 function walDel(id){const i=D.items.find(x=>x.id===id);if(i){i.deleted=1;i.updated=Date.now();VER++;commit();walSheet();toast('Deleted',()=>{i.deleted=0;i.updated=Date.now();VER++;commit()})}}
 
 let SCN=null;
-function scanR(k){if(!D.cfg.url)return toast('Receipt scanning needs Google Sheets sync (Settings)');const i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf';i.onchange=()=>scanGo(k,i.files[0]);i.click()}
+function scanR(k){const i=document.createElement('input');i.type='file';i.accept='image/*,application/pdf';i.onchange=()=>scanGo(k,i.files[0]);i.click()}
+// On-phone reading when Google OCR is not set up or fails. Files come pinned from jsDelivr; the language file is cached by Tesseract after the first time.
+const TJS='https://cdn.jsdelivr.net/npm/';
+async function ocrLocal(img,note){if(!window.Tesseract)await lib(TJS+'tesseract.js@5.1.1/dist/tesseract.min.js','sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F');
+const w=await Tesseract.createWorker('eng',1,{workerPath:TJS+'tesseract.js@5.1.1/dist/worker.min.js',corePath:TJS+'tesseract.js-core@5.1.1',langPath:TJS+'@tesseract.js-data/eng@1.0.0/4.0.0_best_int',
+logger:m=>{if(note&&m.status)note.textContent=(m.status==='recognizing text'?'Reading the receipt on your phone':'Getting the reader ready (first time can take a minute)')+'… '+Math.round((m.progress||0)*100)+'%'}});
+try{return (await w.recognize(img)).data.text}finally{w.terminate()}}
+// Service receipt lines to items. English and Malay keywords; order matters (brake fluid before brake pads, gear oil before engine oil).
+const RCI=[[/brake\s*fluid|minyak\s*brek|\bdot\s*[34]\b/i,'Brake fluid'],[/\batf\b|\bcvt\b|transmission|gear\s*oil|minyak\s*gear/i,'Transmission fluid'],[/engine\s*oil|minyak\s*enjin|oil\s*filter|penapis\s*minyak|\boil\b|\b[0-2]?\dw-?\d0\b/i,'Engine oil and filter'],
+[/cabin|aircond\s*filter|penapis\s*(?:aircond|kabin)/i,'Cabin filter'],[/air\s*filter|penapis\s*udara|air\s*cleaner|element\s*air/i,'Air filter'],[/spark\s*plug|palam\s*pencucuh|\bplugs?\b/i,'Spark plugs'],[/brake|brek|disc\s*pad/i,'Brake pads'],
+[/coolant|radiator/i,'Coolant'],[/tyre|tire|tayar/i,'Tyres'],[/alignment|balancing|penjajaran/i,'Wheel alignment'],[/batter|bateri/i,'Battery'],[/wiper/i,'Wiper blades'],[/timing\s*belt|tali\s*sawat/i,'Timing belt']];
+// Returns {item name: RM}. The last money amount on a line is taken as that line's price (qty x unit price comes before it).
+function rcItems(t){const o={};String(t||'').split('\n').forEach(l=>{if(/total|jumlah|sub\s*total|tax|sst|gst|change|baki|tunai|cash|rounding|date|tarikh/i.test(l))return;const w=l.replace(/\b0(?=[a-z]{2})/gi,'O'),k=RCI.find(([re])=>re.test(w));if(!k)return;// OCR often reads 'Oil' as '0il'
+
+const m=[...l.matchAll(/(\d{1,5}[.,]\d{2})(?!\d)/g)].map(x=>+x[1].replace(',','.'));o[k[1]]=+((o[k[1]]||0)+(m.length?m[m.length-1]:0)).toFixed(2)});return o}
 async function scanGo(k,f){if(!f)return;const pdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name),note=k==='fuel'?$('#gm'):$('#pv');if(note)note.textContent='Reading the receipt…';
-try{const data=pdf?await rd(f):await shrink(f,1700,'image/jpeg',.85),j=await api({action:'ocr',mime:pdf?'application/pdf':'image/jpeg',data:data.split(',')[1]},90000);
-if(!j.text){if(note)note.textContent=j.ocrError||'This needs Garage\'s Code.gs version 8 (Settings › Run checks).';return}
+try{const data=pdf?await rd(f):await shrink(f,1700,'image/jpeg',.85),j={text:''};let err='';
+if(D.cfg.url){try{Object.assign(j,await api({action:'ocr',mime:pdf?'application/pdf':'image/jpeg',data:data.split(',')[1]},90000));err=j.text?'':j.ocrError||'Google could not read it'}catch(e){err=e.message}}
+if(!j.text&&!pdf){try{j.text=await ocrLocal(data,note)}catch(e){logE('ocr',e);err=e.message}}
+if(!j.text){if(note)note.textContent=pdf?'PDF receipts can only be read through Google Sheets sync (Code.gs version 8). Take a photo of the receipt instead.':'Could not read the receipt'+(err?': '+err:'')+'. Try a sharper photo in good light.';return}
 const r=parseReceipt(j.text),got=[];SCN={k,text:j.text};
 if(k==='fuel'){if(r.date){$('#ud').value=r.date;got.push(fd(r.date))}if(r.ftype){$('#ut').value=r.ftype;got.push(r.ftype)}if(r.ppl){$('#ur').value=r.ppl.toFixed(r.ppl*100%1?3:2);got.push('RM '+r.ppl+'/L')}else if(r.ftype&&fpOf(r.ftype))$('#ur').value=fpOf(r.ftype).toFixed(2);
 if(r.litres){$('#ul').value=r.litres;got.push(r.litres+' L')}if(r.total){$('#uc').value=r.total.toFixed(2);got.push(rm(r.total))}if(r.total&&!r.litres&&+$('#ur').value)$('#ul').value=(r.total/+$('#ur').value).toFixed(2);
 if(r.brand){FB=r.brand;ddr('fbd',BR,FB,'b')}if(typeof fpChips==='function')fpChips()}
-else{if(r.date){$('#fd').value=r.date;got.push(fd(r.date))}if(r.shop){$('#fsh').value=r.shop;got.push(r.shop)}if(r.total){const pr=Object.values(PR).reduce((s,v)=>s+(+v||0),0);$('#fe').value=Math.max(0,r.total-pr).toFixed(2);tot();got.push('total '+rm(r.total))}
+else{if(r.date){$('#fd').value=r.date;got.push(fd(r.date))}if(r.shop){$('#fsh').value=r.shop;got.push(r.shop)}const ri=Object.entries(rcItems(j.text));if(ri.length){ri.forEach(([n,v])=>{const nm=(S().find(x=>x.name.toLowerCase()===n.toLowerCase())||{}).name||(addSvc(n),n);sel.add(nm);if(v)PR[nm]=v});prices();chips();got.push(ri.map(([n,v])=>n+(v?' '+rm(v):'')).join(', '))}if(r.total){const pr=Object.values(PR).reduce((s,v)=>s+(+v||0),0);$('#fe').value=Math.max(0,r.total-pr).toFixed(2);tot();got.push('total '+rm(r.total))}
 try{const dt=new DataTransfer();dt.items.add(f);$('#fp').files=dt.files}catch(e){}}
 if(note)note.innerHTML=(got.length?'Filled from the receipt: '+E(got.join(' · '))+'. Check before saving.':'Could not find the amounts on this receipt. Fill them in below.')+' <button type="button" class="lnk" onclick="sheet(\'<h2>Text read from the receipt</h2><textarea rows=14 readonly>\'+E(SCN.text)+\'</textarea>\')">See text</button>'}
 catch(e){logE('scan',e);if(note)note.textContent='Could not read the receipt: '+e.message}}
@@ -1408,7 +1424,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Copied '+n+' reminder'+(n>1?'s
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.11e',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.11f',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
@@ -1478,7 +1494,7 @@ add('Google Sheet',!!h.sheet,h.sheet?glink(h.sheet.url,h.sheet.name)+' · '+h.sh
 add('Receipts folder in Drive',c.drv?!!h.receipts:null,h.receipts?glink(h.receipts.url,'Open Garage Receipts'):c.drv?'Appears after the first receipt uploads.':'Drive receipts are switched off.');
 add('Daily backups in Drive',!!h.backups,h.backups?glink(h.backups.url,'Open Garage Backups')+(h.backups.last?' · last '+fd(h.backups.last):''):'Made on the next sync.');
 add('Finance link (loan and insurance)',(h.v||0)<7?false:h.finance?!h.finance.error:null,(h.v||0)<7?'Needs Code.gs version 8.':h.finance?(h.finance.error?E(h.finance.error):glink(h.finance.url,h.finance.name)):'Optional. Add FINANCE_SHEET_ID in Script Properties to show your loan and insurance fund.');
-add('Receipt scanning',(h.v||0)<8?false:!!h.ocr,(h.v||0)<8?'Needs Code.gs version 8.':h.ocr?'Ready':'In Apps Script, open Services (+) and add Drive API, then deploy a new version.');
+add('Receipt scanning',(h.v||0)<8?false:!!h.ocr,(h.v||0)<8?'Photos are read on your phone. Google reading (and PDFs) needs Code.gs version 8.':h.ocr?'Ready':'Photos are read on your phone. For Google reading and PDFs: in Apps Script, open Services (+) and add Drive API, then deploy a new version.');
 add('Google Calendar',c.cal?h.calendar:null,c.cal?(h.calendar?glink('https://calendar.google.com/','“Car Log” calendar found'):'Created on the next sync.'):'Calendar reminders are switched off.');
 add('No errors logged by the script',!h.errors,h.errors?h.errors+' logged in the Log tab of your sheet. Latest: '+(h.recent||[]).slice(0,2).map(x=>E(x[1]+': '+x[2])).join(' · '):'');
 const R=D.items.filter(i=>i.rid&&!i.deleted).map(i=>i.rid);if(R.length){const m=await api({action:'check',rids:R},60000);MISS=m.missing||[];
