@@ -684,9 +684,13 @@ L.forEach(b=>{if(BSUM[b.id]===undefined){BSUM[b.id]=null;kv('get',b.id?'d:'+b.id
 return `<div class="sh"><span>Other garages</span><span>${stkB('bk',L.length)} <button class="lnk" onclick="bookSheet()">Manage ›</button></span></div>${stk('bk',L.map(b=>{const x=BSUM[b.id];return `<div class="c cl" onclick="bookGo('${E(b.id)}')"><div class="r"><b>${b.id?'👫':'🔒'} ${E(b.id?b.name:'My garage')}</b><span class="m">Open ›</span></div>${x?`<div class="m">${x.cars.length?x.cars.map(E).join(', '):'No cars yet'}</div><div class="r m"><span>This month</span><b>${rm(x.sp)}</b></div>${x.last?`<div class="m" style="font-size:12px">Last entry ${fd(x.last)} · as of your last visit</div>`:''}`:'<div class="m">…</div>'}</div>`}),L.map(b=>b.id||'mine'))}`}
 
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
-function prices(){const L=kind==='log';$('#pr').innerHTML=[...sel].map(n=>`<div class="row" style="align-items:center;margin:4px 0"><span>${E(n)}</span>${L?`<input type="number" inputmode="decimal" step="0.01" min="0" placeholder="RM" data-n="${E(n)}" value="${E(PR[n]??'')}" style="margin:0">`:''}<button type="button" class="g" data-r="${E(n)}" style="flex:0 0 42px;padding:8px 0">×</button></div>`).join('');tot()}
+// Price jump: what this car last paid for the item, flagged when the new price is 30% and RM 10 or more above it.
+function lastPr(n){const d0=$('#fd').value||'9999';const l=mine('log').filter(i=>i.id!==editId&&i.prices&&+i.prices[n]&&(i.date||'')<=d0).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return l&&{v:+l.prices[n],d:l.date}}
+function prHint(n){const l=lastPr(n);if(!l)return '';const v=+PR[n]||0,p=Math.round((v-l.v)/l.v*100);return `Last time ${rm(l.v)} · ${fd(l.d)}`+(v&&p>=30&&v-l.v>=10?` · <b class="s1">⚠ ${p}% more</b>`:'')}
+function prices(){const L=kind==='log';$('#pr').innerHTML=[...sel].map(n=>`<div class="row" style="align-items:center;margin:4px 0"><span>${E(n)}</span>${L?`<input type="number" inputmode="decimal" step="0.01" min="0" placeholder="RM" data-n="${E(n)}" value="${E(PR[n]??'')}" style="margin:0">`:''}<button type="button" class="g" data-r="${E(n)}" style="flex:0 0 42px;padding:8px 0">×</button></div>${L?`<div class="m" data-h="${E(n)}" style="font-size:12px;margin:-2px 0 6px">${prHint(n)}</div>`:''}`).join('');tot()}
+$('#fd').addEventListener('change',()=>kind==='log'&&prices());
 $('#pr').onclick=e=>{const n=e.target.dataset.r;if(n){sel.delete(n);prices();chips()}};
-$('#pr').oninput=e=>{if(e.target.dataset.n){PR[e.target.dataset.n]=e.target.value;tot()}};
+$('#pr').oninput=e=>{const n=e.target.dataset.n;if(n){PR[n]=e.target.value;const h=[...$('#pr').querySelectorAll('[data-h]')].find(x=>x.dataset.h===n);if(h)h.innerHTML=prHint(n);tot()}};
 function tot(){$('#tt').textContent=rm([...sel].reduce((a,n)=>a+(+PR[n]||0),0)+(+$('#fe').value||0))}
 function preset(m){const n=new Date();RT=today();if(m==='y')RF=n.getFullYear()+'-01-01';else if(m==='0')RF=[...mine('log'),...mine('fuel')].map(i=>i.date).filter(Boolean).sort()[0]||RT;else RF=iso(new Date(n.getFullYear(),n.getMonth()-(+m)+1,1));render()}
 function health(ef){if(!ef.length)return '';const sm=a=>a.reduce((s,e)=>s+e.km,0)/(a.reduce((s,e)=>s+e.l,0)||1),all=sm(ef),k=ef.length>=4?3:1,rec=sm(ef.slice(-k)),base=ef.length>=4?sm(ef.slice(0,-3)):all,d=(rec-base)/base*100,ys=ef.map(e=>e.y),few=ef.length<3,c=few?'':d<-20?'s2':d<-10?'s1':'s0';
@@ -1477,7 +1481,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Copied '+n+' reminder'+(n>1?'s
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.11l',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.11m',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
