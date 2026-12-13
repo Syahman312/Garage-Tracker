@@ -72,6 +72,7 @@ nav button{flex:1;background:none;color:var(--mu);border-radius:0;display:flex;f
 nav button svg{width:22px;height:22px}nav button.on{color:var(--tx)}nav button.on svg{color:var(--cy)}
 dialog{border:1px solid var(--bd);border-radius:16px;background:#0b0b0c;color:var(--tx);width:min(440px,92vw);max-height:92vh;padding:18px}
 dialog::backdrop{background:#000c}
+#v>.flist,#v>.fmh+.flist{content-visibility:auto;contain-intrinsic-size:auto 400px}
 #crb i{position:absolute;width:14px;height:14px;background:#fff;border-radius:50%}
 dialog h2{margin:0 0 12px;font-size:18px}
 .row{display:flex;gap:8px;align-items:flex-start}.row>*{flex:1}
@@ -1471,7 +1472,7 @@ $('#gd').close();if(n){commit();go('todo');toast('Copied '+n+' reminder'+(n>1?'s
 function bdg(){if(!('Notification' in window))return toast('Open Garage from your Home Screen first');Notification.requestPermission().then(p=>{toast(p==='granted'?'Icon badge turned on':'Permission was not given');render()})}
 function badge(){if(!navigator.setAppBadge)return;const n=cars().reduce((s,c)=>s+remOf(c).filter(i=>st(i)>0).length,0);(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}
 function memo(f){let k,v;return function(){const kk=VER+'|'+(D.cfg.sel||'')+'|'+today();if(kk!==k){v=f();k=kk}return v}}
-const APP_V='2026.12.11j',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
+const APP_V='2026.12.11k',CODE_V=13,GCID='224850589575-83gc5srv9ibk57f63fa7mqago0a04i74.apps.googleusercontent.com';let DRE='',MISS=[];
 const logE=(a,m)=>{const x={t:Date.now(),a:String(a),m:String((m&&m.message)||m||'').replace(/token[^,;]*/gi,'token …').slice(0,300)};LOG.unshift(x);if(LOG.length>100)LOG.length=100;kv('put','log',LOG).catch(()=>{})};
 addEventListener('error',e=>logE('app',(e.message||'Error')+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>logE('app',e.reason));
 const okUrl=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}\/(exec|dev)$/.test(u||'');
